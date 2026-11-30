@@ -246,11 +246,16 @@ async function openPv(id){
     + '<h4 style="margin:16px 0 4px">Carburant</h4><div>' + fuelTxt(x) + '</div>'
     + '<h4 style="margin:16px 0 6px">Observations (dégât majeur constaté)</h4><div class="obs' + (x.major_damage ? ' dmg' : '') + '">' + h(x.observations || 'Rien à signaler') + '</div>'
     + '<div class="sigs"><div><b>Preneur : ' + h(x.taker) + '</b><br>' + h(x.taker_signer) + (sig.taker_signature_png ? '<img src="' + sig.taker_signature_png + '" alt="Signature du preneur">' : '') + '</div>'
-    + '<div><b>SAF Hélicoptères</b><br>' + h(x.saf_signer) + (sig.saf_signature_png ? '<img src="' + sig.saf_signature_png + '" alt="Signature SAF">' : '') + '</div></div>'
+    + '<div><b>SAF International</b><br>' + h(x.saf_signer) + (sig.saf_signature_png ? '<img src="' + sig.saf_signature_png + '" alt="Signature SAF">' : '') + '</div></div>'
     + '<div id="s-del-box"></div>'
     + '<div class="acts">' + (x.taker_email ? '<button class="btn" type="button" id="s-resend">' + (x.mail_sent_at ? 'Renvoyer l’e-mail' : 'Envoyer l’e-mail') + '</button>' : '') + (CAN_DEL ? '<button class="btn danger" type="button" id="s-del">Supprimer ce PV</button>' : '') + '<button class="btn" type="button" id="s-close2">Fermer</button><button class="btn main" type="button" id="s-print">Imprimer / PDF</button></div>';
   $('s-close').onclick = $('s-close2').onclick = closePv;
-  $('s-print').onclick = () => { buildPrint(x, sig, eqRows); window.print(); };
+  $('s-print').onclick = async () => {
+    buildPrint(x, sig, eqRows);
+    /* attendre que le logo et les signatures soient décodés, sinon le logo manque à l’impression */
+    await Promise.all([...$('print').querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null));
+    window.print();
+  };
   if(CAN_DEL) $('s-del').onclick = () => askDelete(x);
   if(x.taker_email) $('s-resend').onclick = () => resendMail(x);
   $('s-close').focus();
@@ -308,7 +313,7 @@ function buildPrint(x, sig, eqRows){
     + '<table><tr><th style="width:40%">Carburant</th><td>' + (x.fuel_liters == null ? '—' : h(x.fuel_liters) + ' litres (≈ ' + KG(x.fuel_liters) + ' kg)') + '</td></tr></table>'
     + '<table><tr><th>Observations (dégât majeur constaté)</th></tr><tr><td style="white-space:pre-wrap">' + h(x.observations || 'Rien à signaler') + '</td></tr></table>'
     + '<div class="sigs"><div>Preneur : ' + h(x.taker) + '<br>' + h(x.taker_signer) + (sig.taker_signature_png ? '<img src="' + sig.taker_signature_png + '" alt="">' : '') + '</div>'
-    + '<div>SAF Hélicoptères<br>' + h(x.saf_signer) + (sig.saf_signature_png ? '<img src="' + sig.saf_signature_png + '" alt="">' : '') + '</div></div>'
+    + '<div>SAF International<br>' + h(x.saf_signer) + (sig.saf_signature_png ? '<img src="' + sig.saf_signature_png + '" alt="">' : '') + '</div></div>'
     + '<div class="foot">SAF INTERNATIONAL - Chemin Lambien 12 - 1950 Sion - Switzerland</div>';
 }
 start();
