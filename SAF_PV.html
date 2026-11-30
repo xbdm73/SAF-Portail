@@ -197,9 +197,9 @@ function csvCell(v){ v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); retu
 $('export').onclick = () => {
   const rows = filtered();
   if(!rows.length){ toast('Aucun PV à exporter'); return; }
-  const head = ['Référence','Date','Heure','Appareil','Type','N° de série','Mouvement','Preneur','E-mail preneur','PV envoyé par e-mail le','N° commande','Carburant (L)','Matériel présent','Dégât majeur','Observations','Signataire preneur','Signataire SAF','Reçu le'];
+  const head = ['Référence','Date','Heure','Appareil','Type','N° de série','Mouvement','Preneur','E-mail preneur','PV envoyé par e-mail le','N° commande','Carburant (L)','Carburant (kg, d=0,79)','Matériel présent','Dégât majeur','Observations','Signataire preneur','Signataire SAF','Reçu le'];
   const lines = rows.map(x => [
-    x.ref, fd(x.event_date), ft(x.event_time), x.reg, x.aircraft_type, x.msn, MV[x.movement], x.taker, x.taker_email, x.mail_sent_at ? new Date(x.mail_sent_at).toLocaleString('fr-FR') : '', x.order_no, x.fuel_liters,
+    x.ref, fd(x.event_date), ft(x.event_time), x.reg, x.aircraft_type, x.msn, MV[x.movement], x.taker, x.taker_email, x.mail_sent_at ? new Date(x.mail_sent_at).toLocaleString('fr-FR') : '', x.order_no, x.fuel_liters, x.fuel_liters == null ? '' : KG(x.fuel_liters),
     (x.equipment || []).filter(e => e.present).map(e => e.label + (e.n ? ' ×' + e.n : '')).join(' | '),
     x.major_damage ? 'Oui' : 'Non', x.observations, x.taker_signer, x.saf_signer,
     x.submitted_at ? new Date(x.submitted_at).toLocaleString('fr-FR') : ''
@@ -273,7 +273,8 @@ function askDelete(x){
   };
 }
 function toast(msg){ const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
-function fuelTxt(x){ return x.fuel_liters == null ? '<span class="muted">Non renseigné (PV antérieur)</span>' : h(x.fuel_liters) + ' litres'; }
+const KG = l => Math.round(l * 0.79); /* densité Jet A-1 */
+function fuelTxt(x){ return x.fuel_liters == null ? '<span class="muted">Non renseigné (PV antérieur)</span>' : h(x.fuel_liters) + ' litres (≈ ' + KG(x.fuel_liters) + ' kg)'; }
 function mailState(x){
   if(x.mail_sent_at) return 'Envoyé le ' + new Date(x.mail_sent_at).toLocaleString('fr-FR');
   if(x.mail_error) return '<span style="color:var(--err)">Échec : ' + h(x.mail_error) + '</span>';
@@ -304,7 +305,7 @@ function buildPrint(x, sig, eqRows){
     + '<table><tr><th>Preneur</th><td>' + h(x.taker) + '</td><th>E-mail du preneur</th><td>' + h(x.taker_email || '—') + '</td></tr><tr><th>Immatriculation</th><td>' + h(x.reg) + '</td><th>N° de série</th><td>' + h(x.msn) + '</td></tr>'
     + '<tr><th>Type</th><td>' + h(x.aircraft_type) + '</td><th>Date</th><td>' + fd(x.event_date) + ' · ' + ft(x.event_time) + '</td></tr><tr><th>N° de commande</th><td colspan="3">' + h(x.order_no || '—') + '</td></tr></table>'
     + '<table><tr><th>Élément</th><th>Présent</th><th>Nombre</th></tr>' + eqRows + '</table>'
-    + '<table><tr><th style="width:40%">Carburant</th><td>' + (x.fuel_liters == null ? '—' : h(x.fuel_liters) + ' litres') + '</td></tr></table>'
+    + '<table><tr><th style="width:40%">Carburant</th><td>' + (x.fuel_liters == null ? '—' : h(x.fuel_liters) + ' litres (≈ ' + KG(x.fuel_liters) + ' kg)') + '</td></tr></table>'
     + '<table><tr><th>Observations (dégât majeur constaté)</th></tr><tr><td style="white-space:pre-wrap">' + h(x.observations || 'Rien à signaler') + '</td></tr></table>'
     + '<div class="sigs"><div>Preneur : ' + h(x.taker) + '<br>' + h(x.taker_signer) + (sig.taker_signature_png ? '<img src="' + sig.taker_signature_png + '" alt="">' : '') + '</div>'
     + '<div>SAF Hélicoptères<br>' + h(x.saf_signer) + (sig.saf_signature_png ? '<img src="' + sig.saf_signature_png + '" alt="">' : '') + '</div></div>'
