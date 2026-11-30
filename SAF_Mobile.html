@@ -408,6 +408,8 @@ input:focus,select:focus{border-color:var(--docs)}
       <div class="f" id="pf-taker"><label for="p-taker"><span data-p="taker"></span> *</label>
         <input id="p-taker" type="text" list="p-takers" autocomplete="off" maxlength="120">
         <datalist id="p-takers"><option value="Heliswiss International"></option></datalist></div>
+      <div class="f" id="pf-email"><label for="p-email"><span data-p="email"></span> *</label>
+        <input id="p-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200"></div>
       <div class="f" id="pf-mvt"><label><span data-p="movement"></span> *</label>
         <div class="pv-seg"><button type="button" data-mvt="pickup" id="p-mvt-pickup"></button><button type="button" data-mvt="return" data-p="return"></button></div></div>
       <div class="f" id="pf-reg"><label for="p-reg"><span data-p="reg"></span> *</label>
@@ -450,6 +452,7 @@ input:focus,select:focus{border-color:var(--docs)}
       <h1 id="p-done-title" style="font-size:28px"></h1>
       <p id="p-done-text" style="margin:6px 0 0"></p>
       <p class="note" id="p-done-ref"></p>
+      <p class="note" id="p-done-mail"></p>
     </div>
     <div class="pv-warn hide" id="p-damage"><span data-p="damage_text"></span>
       <button class="btn main" id="p-to-report" type="button" data-p="damage_btn" style="margin-top:10px;--c:var(--report)"></button></div>
@@ -3411,41 +3414,49 @@ const PV_ITEMS = [
 const pvLabel = (it, j) => (it.p ? PV_SUBS[it.p][j] + ' – ' : '') + it.l[j] + (it.n ? ' (' + it.n[j] + ')' : '');
 const I18N_PV = {
 fr:{tile_t:'Prise en charge appareil',tile_s:'PV de prise en charge ou de restitution, inventaire du matériel',title:'PV de prise en charge / restitution',lead:'À remplir au pied de l’appareil avec le preneur, puis à signer par les deux parties.',
- taker:'Preneur',movement:'Mouvement',pickup:'Prise en charge par {t}',the_taker:'le preneur',return:'Restitution',reg:'Immatriculation',choose:'— Choisir —',type:'Type d’hélicoptère',msn:'N° de série',date:'Date',time:'Heure',order:'N° de commande d’exécution',optional:'(facultatif)',
+ taker:'Preneur',email:'E-mail du preneur',movement:'Mouvement',pickup:'Prise en charge par {t}',the_taker:'le preneur',return:'Restitution',reg:'Immatriculation',choose:'— Choisir —',type:'Type d’hélicoptère',msn:'N° de série',date:'Date',time:'Heure',order:'N° de commande d’exécution',optional:'(facultatif)',
  equipment:'Matériel à bord',present:'Présent',qty:'Nombre',obs:'Observations (dégât majeur constaté)',obs_hint:'Laissez vide s’il n’y a rien à signaler.',signatures:'Signatures',sig_taker:'Preneur : {t}',sign_here:'Signer ici',clear:'Effacer',signer:'Nom du signataire',
  save:'Enregistrer le PV',save_note:'Sans réseau, le PV reste sur le téléphone et part tout seul dès que la connexion revient.',missing:'Complétez les champs en rouge.',
  sent_title:'PV enregistré',sent_text:'PV de {m} de {r} enregistré pour {t}.',queued_title:'PV en attente d’envoi',queued_text:'Pas de réseau : le PV est gardé sur ce téléphone et partira automatiquement.',rejected_title:'PV refusé',ref:'Référence : {r}',
  damage_text:'Un dégât majeur est noté dans ce PV. Faites aussi un Safety Report pour qu’il soit analysé.',damage_btn:'Faire un Safety Report',new:'Nouveau PV',print:'Imprimer / PDF',to_home:'Retour à l’accueil',queue:'PV en attente d’envoi',retry:'Réessayer l’envoi',queue_badge:'{n} en attente',
  mv_pickup:'prise en charge',mv_return:'restitution',pr_title:'PV de {m} de l’appareil',none:'Rien à signaler',yes:'Oui',
- err_bad_date:'La date doit se situer dans les 7 derniers jours.',err_bad_reg:'Immatriculation inconnue.',err_bad_signature:'Signature illisible, recommencez.',err_generic:'Refusé par le serveur : {m}'},
+ err_bad_email:'Adresse e-mail du preneur invalide.',mail_wait:'Envoi du PV en PDF à {e}…',mail_ok:'PV envoyé en PDF à {e}.',mail_no:'PV enregistré, mais l’e-mail à {e} n’est pas parti : il pourra être renvoyé depuis le portail.',mail_later:'Le PV partira en PDF à {e} dès qu’il sera envoyé.',err_bad_date:'La date doit se situer dans les 7 derniers jours.',err_bad_reg:'Immatriculation inconnue.',err_bad_signature:'Signature illisible, recommencez.',err_generic:'Refusé par le serveur : {m}'},
 en:{tile_t:'Aircraft handover',tile_s:'Handover or return report, equipment inventory',title:'Aircraft handover / return report',lead:'Fill in beside the aircraft with the receiving party, then both parties sign.',
- taker:'Receiving party',movement:'Movement',pickup:'Handover to {t}',the_taker:'the receiving party',return:'Return',reg:'Registration',choose:'— Select —',type:'Helicopter type',msn:'Serial number',date:'Date',time:'Time',order:'Work order no.',optional:'(optional)',
+ taker:'Receiving party',email:'Receiving party e-mail',movement:'Movement',pickup:'Handover to {t}',the_taker:'the receiving party',return:'Return',reg:'Registration',choose:'— Select —',type:'Helicopter type',msn:'Serial number',date:'Date',time:'Time',order:'Work order no.',optional:'(optional)',
  equipment:'Equipment on board',present:'Present',qty:'Qty',obs:'Remarks (major damage found)',obs_hint:'Leave empty if nothing to report.',signatures:'Signatures',sig_taker:'Receiving party: {t}',sign_here:'Sign here',clear:'Clear',signer:'Signatory name',
  save:'Save the report',save_note:'Without network the report stays on the phone and is sent automatically when the connection returns.',missing:'Complete the fields in red.',
  sent_title:'Report saved',sent_text:'{m} report for {r} saved for {t}.',queued_title:'Report waiting to be sent',queued_text:'No network: the report is kept on this phone and will be sent automatically.',rejected_title:'Report rejected',ref:'Reference: {r}',
  damage_text:'Major damage is recorded in this report. Please also file a Safety Report so it gets analysed.',damage_btn:'File a Safety Report',new:'New report',print:'Print / PDF',to_home:'Back to home',queue:'Reports waiting to be sent',retry:'Retry sending',queue_badge:'{n} waiting',
  mv_pickup:'Handover',mv_return:'Return',pr_title:'Aircraft {m} report',none:'Nothing to report',yes:'Yes',
- err_bad_date:'The date must be within the last 7 days.',err_bad_reg:'Unknown registration.',err_bad_signature:'Signature unreadable, please sign again.',err_generic:'Rejected by the server: {m}'},
+ err_bad_email:'Invalid receiving party e-mail address.',mail_wait:'Sending the report as PDF to {e}…',mail_ok:'Report sent as PDF to {e}.',mail_no:'Report saved, but the e-mail to {e} was not sent: it can be resent from the portal.',mail_later:'The report will be e-mailed as PDF to {e} once it is sent.',err_bad_date:'The date must be within the last 7 days.',err_bad_reg:'Unknown registration.',err_bad_signature:'Signature unreadable, please sign again.',err_generic:'Rejected by the server: {m}'},
 it:{tile_t:'Presa in carico aeromobile',tile_s:'Verbale di presa in carico o di restituzione, inventario',title:'Verbale di presa in carico / restituzione',lead:'Da compilare accanto all’aeromobile con il ricevente, poi firmano entrambe le parti.',
- taker:'Ricevente',movement:'Movimento',pickup:'Presa in carico da {t}',the_taker:'il ricevente',return:'Restituzione',reg:'Immatricolazione',choose:'— Scegliere —',type:'Tipo di elicottero',msn:'N° di serie',date:'Data',time:'Ora',order:'N° ordine di esecuzione',optional:'(facoltativo)',
+ taker:'Ricevente',email:'E-mail del ricevente',movement:'Movimento',pickup:'Presa in carico da {t}',the_taker:'il ricevente',return:'Restituzione',reg:'Immatricolazione',choose:'— Scegliere —',type:'Tipo di elicottero',msn:'N° di serie',date:'Data',time:'Ora',order:'N° ordine di esecuzione',optional:'(facoltativo)',
  equipment:'Materiale a bordo',present:'Presente',qty:'Numero',obs:'Osservazioni (danno maggiore constatato)',obs_hint:'Lasciare vuoto se non c’è nulla da segnalare.',signatures:'Firme',sig_taker:'Ricevente: {t}',sign_here:'Firmare qui',clear:'Cancella',signer:'Nome del firmatario',
  save:'Registra il verbale',save_note:'Senza rete il verbale resta sul telefono e parte da solo quando torna la connessione.',missing:'Completare i campi in rosso.',
  sent_title:'Verbale registrato',sent_text:'Verbale di {m} di {r} registrato per {t}.',queued_title:'Verbale in attesa di invio',queued_text:'Nessuna rete: il verbale resta su questo telefono e partirà automaticamente.',rejected_title:'Verbale rifiutato',ref:'Riferimento: {r}',
  damage_text:'In questo verbale è annotato un danno maggiore. Compilare anche un Safety Report perché venga analizzato.',damage_btn:'Compila un Safety Report',new:'Nuovo verbale',print:'Stampa / PDF',to_home:'Torna alla home',queue:'Verbali in attesa di invio',retry:'Riprova l’invio',queue_badge:'{n} in attesa',
  mv_pickup:'presa in carico',mv_return:'restituzione',pr_title:'Verbale di {m} dell’aeromobile',none:'Nulla da segnalare',yes:'Sì',
- err_bad_date:'La data deve essere negli ultimi 7 giorni.',err_bad_reg:'Immatricolazione sconosciuta.',err_bad_signature:'Firma illeggibile, rifirmare.',err_generic:'Rifiutato dal server: {m}'},
+ err_bad_email:'Indirizzo e-mail del ricevente non valido.',mail_wait:'Invio del verbale in PDF a {e}…',mail_ok:'Verbale inviato in PDF a {e}.',mail_no:'Verbale registrato, ma l’e-mail a {e} non è partita: potrà essere reinviata dal portale.',mail_later:'Il verbale sarà inviato in PDF a {e} appena trasmesso.',err_bad_date:'La data deve essere negli ultimi 7 giorni.',err_bad_reg:'Immatricolazione sconosciuta.',err_bad_signature:'Firma illeggibile, rifirmare.',err_generic:'Rifiutato dal server: {m}'},
 es:{tile_t:'Entrega de aeronave',tile_s:'Acta de entrega o de devolución, inventario del material',title:'Acta de entrega / devolución',lead:'Rellenar junto a la aeronave con el receptor y firmar ambas partes.',
- taker:'Receptor',movement:'Movimiento',pickup:'Entrega a {t}',the_taker:'el receptor',return:'Devolución',reg:'Matrícula',choose:'— Elegir —',type:'Tipo de helicóptero',msn:'N° de serie',date:'Fecha',time:'Hora',order:'N° de orden de ejecución',optional:'(opcional)',
+ taker:'Receptor',email:'E-mail del receptor',movement:'Movimiento',pickup:'Entrega a {t}',the_taker:'el receptor',return:'Devolución',reg:'Matrícula',choose:'— Elegir —',type:'Tipo de helicóptero',msn:'N° de serie',date:'Fecha',time:'Hora',order:'N° de orden de ejecución',optional:'(opcional)',
  equipment:'Material a bordo',present:'Presente',qty:'Cantidad',obs:'Observaciones (daño mayor constatado)',obs_hint:'Dejar vacío si no hay nada que señalar.',signatures:'Firmas',sig_taker:'Receptor: {t}',sign_here:'Firmar aquí',clear:'Borrar',signer:'Nombre del firmante',
  save:'Guardar el acta',save_note:'Sin red, el acta se queda en el teléfono y se envía sola al volver la conexión.',missing:'Complete los campos en rojo.',
  sent_title:'Acta guardada',sent_text:'Acta de {m} de {r} guardada para {t}.',queued_title:'Acta pendiente de envío',queued_text:'Sin red: el acta se guarda en este teléfono y se enviará automáticamente.',rejected_title:'Acta rechazada',ref:'Referencia: {r}',
  damage_text:'Esta acta registra un daño mayor. Haga también un Safety Report para que se analice.',damage_btn:'Hacer un Safety Report',new:'Nueva acta',print:'Imprimir / PDF',to_home:'Volver al inicio',queue:'Actas pendientes de envío',retry:'Reintentar el envío',queue_badge:'{n} pendientes',
  mv_pickup:'entrega',mv_return:'devolución',pr_title:'Acta de {m} de la aeronave',none:'Nada que señalar',yes:'Sí',
- err_bad_date:'La fecha debe estar dentro de los últimos 7 días.',err_bad_reg:'Matrícula desconocida.',err_bad_signature:'Firma ilegible, firme de nuevo.',err_generic:'Rechazado por el servidor: {m}'}
+ err_bad_email:'Dirección de e-mail del receptor no válida.',mail_wait:'Enviando el acta en PDF a {e}…',mail_ok:'Acta enviada en PDF a {e}.',mail_no:'Acta guardada, pero el e-mail a {e} no se envió: podrá reenviarse desde el portal.',mail_later:'El acta se enviará en PDF a {e} en cuanto se transmita.',err_bad_date:'La fecha debe estar dentro de los últimos 7 días.',err_bad_reg:'Matrícula desconocida.',err_bad_signature:'Firma ilegible, firme de nuevo.',err_generic:'Rechazado por el servidor: {m}'}
 };
 const TP = (k, vars) => { let s = ((I18N_PV[lang] || {})[k] != null ? I18N_PV[lang][k] : I18N_PV.fr[k]) || k; if(vars) for(const v in vars) s = s.split('{' + v + '}').join(vars[v]); return s; };
 const PVL = () => Math.max(0, ['fr','en','it','es'].indexOf(lang));
-const K_PV = { queue:'safm_pv_queue', signer:'safm_pv_saf_signer' };
+const K_PV = { queue:'safm_pv_queue', signer:'safm_pv_saf_signer', mails:'safm_pv_taker_mails' };
+const PV_EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/;
+const PV_MAIL_FN = SMS_URL + '/functions/v1/fleet-handover-mail';
+/* envoi du PV en PDF au preneur (fonction fleet-handover-mail du projet SMS, Resend) */
+async function pvMail(ref){
+  try{ const r = await fetch(PV_MAIL_FN, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:SMS_ANON }, body: JSON.stringify({ ref }) });
+    const j = await r.json().catch(() => ({})); return !!j.sent; }
+  catch(e){ return false; }
+}
 const PV = { mvt:null, last:null };
 const PAD_PV1 = Pad('p-sig1'), PAD_PV2 = Pad('p-sig2');
 document.querySelectorAll('[data-pvclear]').forEach(b => b.addEventListener('click', () => (b.dataset.pvclear === '1' ? PAD_PV1 : PAD_PV2).clear()));
@@ -3491,12 +3502,14 @@ function pvApply(){
 }
 function pvSetMvt(m){ PV.mvt = m; document.querySelectorAll('[data-mvt]').forEach(b => b.classList.toggle('on', b.dataset.mvt === m)); $('pf-mvt').classList.remove('pv-bad'); }
 document.querySelectorAll('[data-mvt]').forEach(b => b.addEventListener('click', () => pvSetMvt(b.dataset.mvt)));
-$('p-taker').addEventListener('input', () => { $('p-mvt-pickup').textContent = TP('pickup', { t: pvTakerName() }); $('p-sig1-label').textContent = TP('sig_taker', { t: $('p-taker').value.trim() || '—' }) + ' *'; $('pf-taker').classList.remove('pv-bad'); });
+$('p-taker').addEventListener('input', () => { $('p-mvt-pickup').textContent = TP('pickup', { t: pvTakerName() }); $('p-sig1-label').textContent = TP('sig_taker', { t: $('p-taker').value.trim() || '—' }) + ' *'; $('pf-taker').classList.remove('pv-bad');
+  const known = (LS.get(K_PV.mails, {}) || {})[$('p-taker').value.trim().toLowerCase()]; if(known && !$('p-email').dataset.typed) $('p-email').value = known; });
+$('p-email').addEventListener('input', () => { $('p-email').dataset.typed = $('p-email').value ? '1' : ''; });
 $('p-reg').addEventListener('change', () => { const a = PV_FLEET.find(x => x.reg === $('p-reg').value); $('p-type').value = a ? a.type : ''; $('p-msn').value = a ? a.msn : ''; $('pf-reg').classList.remove('pv-bad'); });
-['p-date','p-time','p-signer1','p-signer2'].forEach(id => $(id).addEventListener('input', () => $(id).closest('.f').classList.remove('pv-bad')));
+['p-email','p-date','p-time','p-signer1','p-signer2'].forEach(id => $(id).addEventListener('input', () => $(id).closest('.f').classList.remove('pv-bad')));
 function pvNow(){ const d = new Date(); $('p-date').value = today(); $('p-time').value = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
 function pvReset(){
-  $('p-taker').value = ''; $('p-reg').value = ''; $('p-type').value = ''; $('p-msn').value = ''; $('p-order').value = ''; $('p-obs').value = ''; $('p-signer1').value = '';
+  $('p-taker').value = ''; $('p-email').value = ''; $('p-email').dataset.typed = ''; $('p-reg').value = ''; $('p-type').value = ''; $('p-msn').value = ''; $('p-order').value = ''; $('p-obs').value = ''; $('p-signer1').value = '';
   $('p-signer2').value = LS.get(K_PV.signer, '') || ''; pvSetMvt(null); pvNow(); PAD_PV1.clear(); PAD_PV2.clear();
   document.querySelectorAll('#p-items .pv-row').forEach(r => { r.querySelector('input[type=checkbox]').checked = false; r.querySelector('.pv-step input').value = ''; r.classList.remove('on'); });
   document.querySelectorAll('#v-pv .pv-bad').forEach(x => x.classList.remove('pv-bad')); $('p-why').textContent = '';
@@ -3507,6 +3520,7 @@ function pvEnter(){ requestAnimationFrame(() => { PAD_PV1.resize(); PAD_PV2.resi
 $('p-save').addEventListener('click', async () => {
   const bad = [];
   if(!$('p-taker').value.trim()) bad.push('pf-taker');
+  if(!PV_EMAIL.test($('p-email').value.trim())) bad.push('pf-email');
   if(!PV.mvt) bad.push('pf-mvt');
   if(!$('p-reg').value) bad.push('pf-reg');
   if(!$('p-date').value) bad.push('pf-date');
@@ -3522,12 +3536,15 @@ $('p-save').addEventListener('click', async () => {
   const rnd = Math.random().toString(36).slice(2, 5).toUpperCase();
   const equipment = [...document.querySelectorAll('#p-items .pv-row')].map(r => { const it = PV_ITEMS.find(x => x.id === r.dataset.id);
     return { id: it.id, label: pvLabel(it, 0), present: r.querySelector('input[type=checkbox]').checked, n: parseInt(r.querySelector('.pv-step input').value) || 0 }; });
-  const p = { ref: 'PV-' + a.reg.replace('-','') + '-' + stamp + '-' + rnd, movement: PV.mvt, taker: $('p-taker').value.trim(), reg: a.reg, aircraft_type: a.type, msn: a.msn,
+  const p = { ref: 'PV-' + a.reg.replace('-','') + '-' + stamp + '-' + rnd, movement: PV.mvt, taker: $('p-taker').value.trim(), taker_email: $('p-email').value.trim().toLowerCase(), reg: a.reg, aircraft_type: a.type, msn: a.msn,
     event_date: $('p-date').value, event_time: $('p-time').value, order_no: $('p-order').value.trim(), equipment, observations: $('p-obs').value.trim(),
     taker_signer: $('p-signer1').value.trim(), taker_signature_png: PAD_PV1.png(), saf_signer: $('p-signer2').value.trim(), saf_signature_png: PAD_PV2.png(), lang };
   LS.set(K_PV.signer, p.saf_signer);
+  { const mm = LS.get(K_PV.mails, {}) || {}; mm[p.taker.toLowerCase()] = p.taker_email; LS.set(K_PV.mails, mm); }
   $('p-save').disabled = true;
-  try{ await smsRpc('fleet_handover_submit', { p }); pvShowDone('sent', p); }
+  try{ await smsRpc('fleet_handover_submit', { p }); pvShowDone('sent', p);
+    $('p-done-mail').textContent = TP('mail_wait', { e: p.taker_email });
+    const ok = await pvMail(p.ref); if(PV.last && PV.last.item.ref === p.ref) $('p-done-mail').textContent = TP(ok ? 'mail_ok' : 'mail_no', { e: p.taker_email }); }
   catch(e){
     if(e.server){ pvShowDone('err', p, e.message); }
     else { const q = LS.get(K_PV.queue, []); q.push({ p, err:null, tries:0 }); if(!LS.set(K_PV.queue, q)) { pvShowDone('err', p, 'storage'); } else pvShowDone('queued', p); }
@@ -3542,6 +3559,7 @@ function pvShowDone(state, item, err){
   $('p-done-title').textContent = state === 'sent' ? TP('sent_title') : state === 'err' ? TP('rejected_title') : TP('queued_title');
   $('p-done-text').textContent = state === 'sent' ? TP('sent_text', { m, r: item.reg, t: item.taker }) : state === 'err' ? pvErr(err) : TP('queued_text');
   $('p-done-ref').textContent = TP('ref', { r: item.ref });
+  $('p-done-mail').textContent = item.taker_email ? (state === 'queued' ? TP('mail_later', { e: item.taker_email }) : '') : '';
   $('p-damage').classList.toggle('hide', !item.observations);
   pvBuildPrint(item); window.scrollTo(0, 0);
 }
@@ -3556,7 +3574,7 @@ function pvBuildPrint(it){
     return '<tr><td>' + h(lb) + '</td><td style="text-align:center">' + (e.present ? '✓' : '—') + '</td><td style="text-align:center">' + (e.n || '') + '</td></tr>'; }).join('');
   $('print').innerHTML = '<img src="' + document.querySelector('#band img').src + '" alt="" style="height:44pt;float:right">'
     + '<h1>' + h(TP('pr_title', { m })) + '</h1><p>' + h(TP('ref', { r: it.ref })) + '</p>'
-    + '<table><tr><th>' + h(TP('taker')) + '</th><td colspan="3">' + h(it.taker) + '</td></tr>'
+    + '<table><tr><th>' + h(TP('taker')) + '</th><td>' + h(it.taker) + '</td><th>' + h(TP('email')) + '</th><td>' + h(it.taker_email || '—') + '</td></tr>'
     + '<tr><th>' + h(TP('movement')) + '</th><td>' + h(it.movement === 'pickup' ? TP('pickup', { t: it.taker }) : TP('return')) + '</td><th>' + h(TP('order')) + '</th><td>' + h(it.order_no || '—') + '</td></tr>'
     + '<tr><th>' + h(TP('reg')) + '</th><td>' + h(it.reg) + '</td><th>' + h(TP('msn')) + '</th><td>' + h(it.msn) + '</td></tr>'
     + '<tr><th>' + h(TP('type')) + '</th><td>' + h(it.aircraft_type) + '</td><th>' + h(TP('date')) + '</th><td>' + d + '/' + mo + '/' + y + ' · ' + h(it.event_time) + '</td></tr></table>'
@@ -3572,7 +3590,7 @@ async function syncPv(){
   if(pvSyncing) return; pvSyncing = true;
   for(const it of LS.get(K_PV.queue, [])){
     if(it.err && !it.force) continue;
-    try{ await smsRpc('fleet_handover_submit', { p: it.p }); LS.set(K_PV.queue, LS.get(K_PV.queue, []).filter(x => x.p.ref !== it.p.ref)); }
+    try{ await smsRpc('fleet_handover_submit', { p: it.p }); LS.set(K_PV.queue, LS.get(K_PV.queue, []).filter(x => x.p.ref !== it.p.ref)); if(it.p.taker_email) pvMail(it.p.ref); }
     catch(e){ if(!e.server) break; const q = LS.get(K_PV.queue, []), x = q.find(y => y.p.ref === it.p.ref); if(x){ x.err = e.message; x.force = false; x.tries++; LS.set(K_PV.queue, q); } }
   }
   pvSyncing = false; pvRenderQueue(); renderBadges();
