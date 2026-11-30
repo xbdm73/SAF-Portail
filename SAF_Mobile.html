@@ -222,6 +222,8 @@ input:focus,select:focus{border-color:var(--docs)}
   #print td,#print th{border:1px solid #888;padding:3pt 5pt;text-align:left;vertical-align:top}
   #print .sigs{display:grid;grid-template-columns:1fr 1fr;gap:12pt;margin-top:10pt}
   #print .sigs img{width:100%;height:90pt;object-fit:contain;border:1px solid #888}
+  #print{padding-bottom:22pt}
+  #print .foot{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:8.5pt;color:#444;border-top:1px solid #bbb;padding-top:4pt;background:#fff}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -3419,7 +3421,7 @@ fr:{tile_t:'Prise en charge appareil',tile_s:'PV de prise en charge ou de restit
  save:'Enregistrer le PV',save_note:'Sans réseau, le PV reste sur le téléphone et part tout seul dès que la connexion revient.',missing:'Complétez les champs en rouge.',
  sent_title:'PV enregistré',sent_text:'PV de {m} de {r} enregistré pour {t}.',queued_title:'PV en attente d’envoi',queued_text:'Pas de réseau : le PV est gardé sur ce téléphone et partira automatiquement.',rejected_title:'PV refusé',ref:'Référence : {r}',
  damage_text:'Un dégât majeur est noté dans ce PV. Faites aussi un Safety Report pour qu’il soit analysé.',damage_btn:'Faire un Safety Report',new:'Nouveau PV',print:'Imprimer / PDF',to_home:'Retour à l’accueil',queue:'PV en attente d’envoi',retry:'Réessayer l’envoi',queue_badge:'{n} en attente',
- mv_pickup:'prise en charge',mv_return:'restitution',pr_title:'PV de {m} de l’appareil',none:'Rien à signaler',yes:'Oui',
+ mv_pickup:'prise en charge',mv_return:'restitution',pr_title:'PV de {m} hélicoptère',none:'Rien à signaler',yes:'Oui',
  err_bad_email:'Adresse e-mail du preneur invalide.',mail_wait:'Envoi du PV en PDF à {e}…',mail_ok:'PV envoyé en PDF à {e}.',mail_no:'PV enregistré, mais l’e-mail à {e} n’est pas parti : il pourra être renvoyé depuis le portail.',mail_later:'Le PV partira en PDF à {e} dès qu’il sera envoyé.',err_bad_date:'La date doit se situer dans les 7 derniers jours.',err_bad_reg:'Immatriculation inconnue.',err_bad_signature:'Signature illisible, recommencez.',err_generic:'Refusé par le serveur : {m}'},
 en:{tile_t:'Aircraft handover',tile_s:'Handover or return report, equipment inventory',title:'Aircraft handover / return report',lead:'Fill in beside the aircraft with the receiving party, then both parties sign.',
  taker:'Receiving party',email:'Receiving party e-mail',movement:'Movement',pickup:'Handover to {t}',the_taker:'the receiving party',return:'Return',reg:'Registration',choose:'— Select —',type:'Helicopter type',msn:'Serial number',date:'Date',time:'Time',order:'Work order no.',optional:'(optional)',
@@ -3427,7 +3429,7 @@ en:{tile_t:'Aircraft handover',tile_s:'Handover or return report, equipment inve
  save:'Save the report',save_note:'Without network the report stays on the phone and is sent automatically when the connection returns.',missing:'Complete the fields in red.',
  sent_title:'Report saved',sent_text:'{m} report for {r} saved for {t}.',queued_title:'Report waiting to be sent',queued_text:'No network: the report is kept on this phone and will be sent automatically.',rejected_title:'Report rejected',ref:'Reference: {r}',
  damage_text:'Major damage is recorded in this report. Please also file a Safety Report so it gets analysed.',damage_btn:'File a Safety Report',new:'New report',print:'Print / PDF',to_home:'Back to home',queue:'Reports waiting to be sent',retry:'Retry sending',queue_badge:'{n} waiting',
- mv_pickup:'Handover',mv_return:'Return',pr_title:'Aircraft {m} report',none:'Nothing to report',yes:'Yes',
+ mv_pickup:'Handover',mv_return:'Return',pr_title:'Helicopter {m} report',none:'Nothing to report',yes:'Yes',
  err_bad_email:'Invalid receiving party e-mail address.',mail_wait:'Sending the report as PDF to {e}…',mail_ok:'Report sent as PDF to {e}.',mail_no:'Report saved, but the e-mail to {e} was not sent: it can be resent from the portal.',mail_later:'The report will be e-mailed as PDF to {e} once it is sent.',err_bad_date:'The date must be within the last 7 days.',err_bad_reg:'Unknown registration.',err_bad_signature:'Signature unreadable, please sign again.',err_generic:'Rejected by the server: {m}'},
 it:{tile_t:'Presa in carico aeromobile',tile_s:'Verbale di presa in carico o di restituzione, inventario',title:'Verbale di presa in carico / restituzione',lead:'Da compilare accanto all’aeromobile con il ricevente, poi firmano entrambe le parti.',
  taker:'Ricevente',email:'E-mail del ricevente',movement:'Movimento',pickup:'Presa in carico da {t}',the_taker:'il ricevente',return:'Restituzione',reg:'Immatricolazione',choose:'— Scegliere —',type:'Tipo di elicottero',msn:'N° di serie',date:'Data',time:'Ora',order:'N° ordine di esecuzione',optional:'(facoltativo)',
@@ -3435,7 +3437,7 @@ it:{tile_t:'Presa in carico aeromobile',tile_s:'Verbale di presa in carico o di 
  save:'Registra il verbale',save_note:'Senza rete il verbale resta sul telefono e parte da solo quando torna la connessione.',missing:'Completare i campi in rosso.',
  sent_title:'Verbale registrato',sent_text:'Verbale di {m} di {r} registrato per {t}.',queued_title:'Verbale in attesa di invio',queued_text:'Nessuna rete: il verbale resta su questo telefono e partirà automaticamente.',rejected_title:'Verbale rifiutato',ref:'Riferimento: {r}',
  damage_text:'In questo verbale è annotato un danno maggiore. Compilare anche un Safety Report perché venga analizzato.',damage_btn:'Compila un Safety Report',new:'Nuovo verbale',print:'Stampa / PDF',to_home:'Torna alla home',queue:'Verbali in attesa di invio',retry:'Riprova l’invio',queue_badge:'{n} in attesa',
- mv_pickup:'presa in carico',mv_return:'restituzione',pr_title:'Verbale di {m} dell’aeromobile',none:'Nulla da segnalare',yes:'Sì',
+ mv_pickup:'presa in carico',mv_return:'restituzione',pr_title:'Verbale di {m} elicottero',none:'Nulla da segnalare',yes:'Sì',
  err_bad_email:'Indirizzo e-mail del ricevente non valido.',mail_wait:'Invio del verbale in PDF a {e}…',mail_ok:'Verbale inviato in PDF a {e}.',mail_no:'Verbale registrato, ma l’e-mail a {e} non è partita: potrà essere reinviata dal portale.',mail_later:'Il verbale sarà inviato in PDF a {e} appena trasmesso.',err_bad_date:'La data deve essere negli ultimi 7 giorni.',err_bad_reg:'Immatricolazione sconosciuta.',err_bad_signature:'Firma illeggibile, rifirmare.',err_generic:'Rifiutato dal server: {m}'},
 es:{tile_t:'Entrega de aeronave',tile_s:'Acta de entrega o de devolución, inventario del material',title:'Acta de entrega / devolución',lead:'Rellenar junto a la aeronave con el receptor y firmar ambas partes.',
  taker:'Receptor',email:'E-mail del receptor',movement:'Movimiento',pickup:'Entrega a {t}',the_taker:'el receptor',return:'Devolución',reg:'Matrícula',choose:'— Elegir —',type:'Tipo de helicóptero',msn:'N° de serie',date:'Fecha',time:'Hora',order:'N° de orden de ejecución',optional:'(opcional)',
@@ -3443,7 +3445,7 @@ es:{tile_t:'Entrega de aeronave',tile_s:'Acta de entrega o de devolución, inven
  save:'Guardar el acta',save_note:'Sin red, el acta se queda en el teléfono y se envía sola al volver la conexión.',missing:'Complete los campos en rojo.',
  sent_title:'Acta guardada',sent_text:'Acta de {m} de {r} guardada para {t}.',queued_title:'Acta pendiente de envío',queued_text:'Sin red: el acta se guarda en este teléfono y se enviará automáticamente.',rejected_title:'Acta rechazada',ref:'Referencia: {r}',
  damage_text:'Esta acta registra un daño mayor. Haga también un Safety Report para que se analice.',damage_btn:'Hacer un Safety Report',new:'Nueva acta',print:'Imprimir / PDF',to_home:'Volver al inicio',queue:'Actas pendientes de envío',retry:'Reintentar el envío',queue_badge:'{n} pendientes',
- mv_pickup:'entrega',mv_return:'devolución',pr_title:'Acta de {m} de la aeronave',none:'Nada que señalar',yes:'Sí',
+ mv_pickup:'entrega',mv_return:'devolución',pr_title:'Acta de {m} helicóptero',none:'Nada que señalar',yes:'Sí',
  err_bad_email:'Dirección de e-mail del receptor no válida.',mail_wait:'Enviando el acta en PDF a {e}…',mail_ok:'Acta enviada en PDF a {e}.',mail_no:'Acta guardada, pero el e-mail a {e} no se envió: podrá reenviarse desde el portal.',mail_later:'El acta se enviará en PDF a {e} en cuanto se transmita.',err_bad_date:'La fecha debe estar dentro de los últimos 7 días.',err_bad_reg:'Matrícula desconocida.',err_bad_signature:'Firma ilegible, firme de nuevo.',err_generic:'Rechazado por el servidor: {m}'}
 };
 const TP = (k, vars) => { let s = ((I18N_PV[lang] || {})[k] != null ? I18N_PV[lang][k] : I18N_PV.fr[k]) || k; if(vars) for(const v in vars) s = s.split('{' + v + '}').join(vars[v]); return s; };
@@ -3581,7 +3583,8 @@ function pvBuildPrint(it){
     + '<table><tr><th>' + h(TP('equipment')) + '</th><th style="width:60pt;text-align:center">' + h(TP('present')) + '</th><th style="width:60pt;text-align:center">' + h(TP('qty')) + '</th></tr>' + rows + '</table>'
     + '<table><tr><th>' + h(TP('obs')) + '</th></tr><tr><td style="white-space:pre-wrap">' + h(it.observations || TP('none')) + '</td></tr></table>'
     + '<div class="sigs"><div>' + h(TP('sig_taker', { t: it.taker })) + '<br>' + h(it.taker_signer) + '<img src="' + it.taker_signature_png + '" alt=""></div>'
-    + '<div>SAF Hélicoptères<br>' + h(it.saf_signer) + '<img src="' + it.saf_signature_png + '" alt=""></div></div>';
+    + '<div>SAF Hélicoptères<br>' + h(it.saf_signer) + '<img src="' + it.saf_signature_png + '" alt=""></div></div>'
+    + '<div class="foot">SAF INTERNATIONAL - Chemin Lambien 12 - 1950 Sion - Switzerland</div>';
 }
 
 /* file d'attente hors ligne */
