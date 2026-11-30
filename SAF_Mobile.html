@@ -444,7 +444,7 @@ input:focus,select:focus{border-color:var(--docs)}
       <div class="f" id="pf-sig1"><label for="p-signer1" id="p-sig1-label"></label>
         <input id="p-signer1" type="text" maxlength="120" autocomplete="off" style="margin-bottom:8px">
         <div class="sig"><canvas id="p-sig1" aria-label="Signature preneur"></canvas><span class="hint" data-p="sign_here"></span><button class="btn clear" type="button" data-pvclear="1" data-p="clear"></button></div></div>
-      <div class="f" id="pf-sig2"><label for="p-signer2"><span>SAF Hélicoptères</span> *</label>
+      <div class="f" id="pf-sig2"><label for="p-signer2"><span>SAF International</span> *</label>
         <input id="p-signer2" type="text" maxlength="120" autocomplete="name" style="margin-bottom:8px">
         <div class="sig"><canvas id="p-sig2" aria-label="Signature SAF"></canvas><span class="hint" data-p="sign_here"></span><button class="btn clear" type="button" data-pvclear="2" data-p="clear"></button></div></div>
     </div>
@@ -3592,7 +3592,7 @@ function pvBuildPrint(it){
     + '<table><tr><th style="width:40%">' + h(TP('fuel')) + '</th><td>' + (it.fuel_liters != null && !isNaN(it.fuel_liters) ? h(TP('fuel_l', { n: it.fuel_liters, k: pvKg(it.fuel_liters) })) : '—') + '</td></tr></table>'
     + '<table><tr><th>' + h(TP('obs')) + '</th></tr><tr><td style="white-space:pre-wrap">' + h(it.observations || TP('none')) + '</td></tr></table>'
     + '<div class="sigs"><div>' + h(TP('sig_taker', { t: it.taker })) + '<br>' + h(it.taker_signer) + '<img src="' + it.taker_signature_png + '" alt=""></div>'
-    + '<div>SAF Hélicoptères<br>' + h(it.saf_signer) + '<img src="' + it.saf_signature_png + '" alt=""></div></div>'
+    + '<div>SAF International<br>' + h(it.saf_signer) + '<img src="' + it.saf_signature_png + '" alt=""></div></div>'
     + '<div class="foot">SAF INTERNATIONAL - Chemin Lambien 12 - 1950 Sion - Switzerland</div>';
 }
 
