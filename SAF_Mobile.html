@@ -17,7 +17,7 @@
 <style>
 :root{
   --sky:#e6f0f9; --paper:#ffffff; --ink:#0a2238; --ink2:#34506b; --line:#bfd2e4; --band:#0b2a4a;
-  --gold:#c99a1f; --report:#c42b1c; --docs:#1d5096; --tst:#1d7a4c; --pv:#5a4a8c; --warn:#8a5a00; --err:#b42318;
+  --gold:#c99a1f; --report:#c42b1c; --docs:#1d5096; --tst:#1d7a4c; --pv:#5a4a8c; --fleet:#2a9d8f; --warn:#8a5a00; --err:#b42318;
   --sans:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --cond:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
   color-scheme:light;
@@ -111,7 +111,7 @@ body:has(#v-home:not(.hide)){background:#02040b}
 .f:last-child{margin-bottom:0}
 .f label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
 .f .opt{font-weight:400;color:var(--ink2)}
-input[type=text],input[type=email],input[type=search],input[inputmode=numeric]{width:100%;min-height:50px;border:1.5px solid #8fa9c2;border-radius:10px;background:#fff;padding:11px 13px;font-size:17px}
+input[type=text],input[type=email],input[type=password],input[type=search],input[inputmode=numeric]{width:100%;min-height:50px;border:1.5px solid #8fa9c2;border-radius:10px;background:#fff;padding:11px 13px;font-size:17px}
 select{width:100%;min-height:50px;border:1.5px solid #8fa9c2;border-radius:10px;background:#fff;padding:11px 13px;font-size:17px;color:var(--ink)}
 input:focus,select:focus{border-color:var(--docs)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -130,6 +130,10 @@ input:focus,select:focus{border-color:var(--docs)}
 
 /* ── Safety Report ── */
 #v-report{max-width:none;padding:0}
+#v-fleet{max-width:none;padding:0}
+#v-fleet #d-login{max-width:640px;margin:0 auto;padding:16px}
+#v-fleet>.msg{max-width:640px;margin:0 auto;padding:12px 16px}
+#fleet-frame{display:block;width:100%;border:0;height:calc(100dvh - 58px - env(safe-area-inset-top,0px));background:#0D1B2A}
 #report-frame{display:block;width:100%;border:0;height:calc(100dvh - 58px - env(safe-area-inset-top,0px));background:#0D1B2A}
 .report-alt{padding:10px 16px;font-size:14px;background:var(--paper);border-top:1px solid var(--line)}
 
@@ -251,19 +255,22 @@ input:focus,select:focus{border-color:var(--docs)}
       <div class="slot" style="--a:-90deg"><div class="counter">
         <button class="pl" type="button" data-go="report" style="--c:var(--report)"><span class="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span><span class="nm"><b>Safety Report</b></span></button>
       </div></div>
-      <div class="slot" style="--a:0deg"><div class="counter">
+      <div class="slot" style="--a:-18deg"><div class="counter">
         <button class="pl" type="button" data-go="docs" style="--c:var(--docs)"><span class="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg></span><span class="nm"><b data-t="docs_title"></b><span id="docs-badge"></span></span></button>
       </div></div>
-      <div class="slot" style="--a:90deg"><div class="counter">
+      <div class="slot" style="--a:54deg"><div class="counter">
         <button class="pl" type="button" data-go="tst" style="--c:var(--tst)"><span class="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 14 2 2 4-4"/></svg></span><span class="nm"><b data-t="tst_title"></b><span id="tst-badge"></span></span></button>
       </div></div>
-      <div class="slot" style="--a:180deg"><div class="counter">
+      <div class="slot" style="--a:126deg"><div class="counter">
         <button class="pl" type="button" data-go="pv" style="--c:var(--pv)"><span class="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M12 6v3"/><path d="M5 12c0-1.7 3-3 7-3s7 1.3 7 3-3 3-7 3-7-1.3-7-3z"/><path d="M19 12h2"/><path d="M8 15l-1 3h10l-1-3"/></svg></span><span class="nm"><b id="pv-tile-t"></b><span id="pv-badge"></span></span></button>
+      </div></div>
+      <div class="slot" style="--a:198deg"><div class="counter">
+        <button class="pl" type="button" data-go="fleet" style="--c:var(--fleet)"><span class="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="nm"><b data-t="fleet_title"></b></span></button>
       </div></div>
     </div>
   </nav>
   <p class="orbit-hint" id="orbit-hint"></p>
-  <p class="foot"><span data-t="foot"></span> · v1.2</p>
+  <p class="foot"><span data-t="foot"></span> · v1.4</p>
 </main>
 
 <!-- ═════════ SAFETY REPORT ═════════ -->
@@ -272,15 +279,23 @@ input:focus,select:focus{border-color:var(--docs)}
   <div class="report-alt"><a id="report-open" href="#" target="_blank" rel="noopener" data-t="report_open"></a></div>
 </main>
 
+<!-- ═════════ SUIVI FLOTTE (page AS 332 du portail, même session) ═════════ -->
+<main id="v-fleet" class="hide">
+  <iframe id="fleet-frame" class="hide" title="Suivi flotte" allow="geolocation; fullscreen"></iframe>
+  <div class="report-alt" id="fleet-alt"><a id="fleet-open" href="#" target="_blank" rel="noopener" data-t="fleet_open"></a></div>
+</main>
+
 <!-- ═════════ DOCUMENTATION ═════════ -->
 <main id="v-docs" class="hide" style="--c:var(--docs)">
   <section id="d-login" class="hide">
-    <h1 data-t="docs_title"></h1>
+    <h1 id="d-login-h" data-t="docs_title"></h1>
     <p class="lead" data-t="docs_login_lead"></p>
     <div class="panel">
       <div id="d-step1">
         <div class="f"><label for="d-email" data-t="email_saf"></label><input id="d-email" type="email" inputmode="email" autocomplete="email" placeholder="prenom.nom@saf-helico.com"></div>
+        <div class="f hide" id="d-pw-box"><label for="d-pw" data-t="pw_label"></label><input id="d-pw" type="password" autocomplete="current-password"></div>
         <button class="btn main" id="d-send" type="button" data-t="send_code"></button>
+        <button class="btn link hide" id="d-pw-code" type="button" data-t="pw_use_code"></button>
       </div>
       <div id="d-step2" class="hide">
         <p class="note" id="d-sent" style="margin:0 0 12px"></p>
@@ -294,6 +309,9 @@ input:focus,select:focus{border-color:var(--docs)}
   <section id="d-app" class="hide">
     <h1 data-t="docs_title"></h1>
     <div class="who" style="margin:0 0 10px"><p class="note" id="d-me" style="margin:0"></p><button class="btn link" id="d-out" type="button" data-t="sign_out"></button></div>
+    <div id="d-pwset" class="hide" style="margin:0 0 12px"><button class="btn link" id="d-pwset-open" type="button" data-t="pw_set"></button>
+      <div class="panel hide" id="d-pwset-form"><div class="f"><label for="d-pw-new" data-t="pw_new"></label><input id="d-pw-new" type="password" autocomplete="new-password" minlength="8"></div>
+        <button class="btn main" id="d-pwset-save" type="button" data-t="pw_save"></button><p class="msg" id="d-pwset-msg"></p></div></div>
     <input type="search" id="d-q" autocomplete="off">
     <div id="d-must"></div>
     <div class="crumbs" id="d-crumbs"></div>
@@ -2798,6 +2816,7 @@ var qrcode = function() {
 const PORTAL = location.hostname === 'saf-international-portail.netlify.app' ? '' : 'https://saf-international-portail.netlify.app';
 const REPORT_URL = PORTAL + '/sms/SAF_Report.html';
 const READER_URL = PORTAL + '/lecteur.html';
+const FLEET_URL = PORTAL + '/sms/SAF_Suivi_Flotte.html';
 const SMS_URL  = 'https://qaqehmxoehcvzcojcqkm.supabase.co';
 const SMS_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhcWVobXhvZWhjdnpjb2pjcWttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDE3NDMsImV4cCI6MjA5NjU3Nzc0M30.NQ8KjmF2E_cygwO5F7bNya7sy7_TkuVIBwYxQR6GR7Q';
 const CT_URL   = 'https://qbbrdwvclaqdpaxmcayh.supabase.co';
@@ -2810,7 +2829,7 @@ const ITEMS = [["Type de mission", "Type of mission", "Tipo di missione", "Tipo 
 
 const I18N = {
 fr:{home_title:'Applications équipage',home_lead:'Choisissez ce que vous voulez faire.',m_report:'Signaler un événement, un danger ou un problème de sûreté',docs_title:'Documentation compagnie',m_docs:'OM, SOP, Mini SOP, documents à lire',tst_title:'Briefing TST',m_tst:'Briefer un Task Specialist et l’enregistrer au Crew Training',foot:'SAF International · usage interne',
- report_open:'Ouvrir le formulaire en pleine page',
+ report_open:'Ouvrir le formulaire en pleine page', pw_label:'Mot de passe',pw_use_code:'Recevoir un code à la place',pw_wrong:'Mot de passe incorrect ou pas encore défini. Connectez-vous une fois par code, puis définissez-le dans Documentation compagnie.',pw_set:'Définir mon mot de passe (connexion sans code)',pw_new:'Nouveau mot de passe (8 caractères minimum)',pw_save:'Enregistrer le mot de passe',pw_short:'8 caractères minimum.',pw_saved:'Mot de passe enregistré. À la prochaine connexion, saisissez-le à la place du code.', fleet_title:'Suivi flotte',fleet_open:'Ouvrir le suivi en pleine page',
  docs_login_lead:'Connectez-vous avec votre adresse SAF. Vous recevez un code à 6 chiffres par e-mail.',email_saf:'Adresse e-mail SAF',send_code:'Recevoir le code',code6:'Code reçu par e-mail',sign_in:'Se connecter',other_email:'Utiliser une autre adresse',sign_out:'Se déconnecter',
  code_sent:'Code envoyé à {e}. Il peut mettre une minute à arriver.',bad_email:'Utilisez votre adresse @saf-helico.com.',bad_code:'Saisissez les 6 chiffres du code.',wrong_code:'Code incorrect ou expiré. Demandez-en un nouveau.',rate:'Trop de demandes. Attendez une minute puis réessayez.',
  not_staff:'Votre adresse n’est pas inscrite dans le personnel du portail. Demandez au Safety Manager de l’ajouter.',offline:'Pas de connexion Internet. La documentation nécessite le réseau.',lib_missing:'Le module de connexion n’a pas pu se charger. Vérifiez la connexion puis rechargez la page.',
@@ -2830,7 +2849,7 @@ fr:{home_title:'Applications équipage',home_lead:'Choisissez ce que vous voulez
  err_BRIEFER_UNKNOWN:'Briefeur inconnu ou inactif au Crew Training.',err_TST_IDENTITY:'Identité du TST incomplète.',err_TST_SIGNATURE:'Signature du TST manquante.',err_BRIEFER_SIGNATURE:'Signature du briefeur manquante.',err_TOPICS_NONE:'Aucun point abordé.',err_RATE:'Trop de briefings envoyés aujourd’hui par ce briefeur.',err_DATE:'Date du briefing hors délai (30 jours max).',err_generic:'Refusé par le serveur : {m}',
  pr_title:'Attestation de briefing Task Specialist',pr_covered:'Abordé',pr_not:'Non abordé',pr_valid:'Valable jusqu’au',pr_mission:'Mission',pr_site:'Lieu',pr_briefer:'Briefeur',pr_tst:'Task Specialist',pr_onboard:'Embarque à bord',yes:'Oui',no:'Non'},
 en:{home_title:'Crew applications',home_lead:'Choose what you want to do.',m_report:'Report an occurrence, a hazard or a security issue',docs_title:'Company documents',m_docs:'OM, SOP, Mini SOP, required reading',tst_title:'TST briefing',m_tst:'Brief a Task Specialist and record it in Crew Training',foot:'SAF International · internal use',
- report_open:'Open the form full page',
+ report_open:'Open the form full page', pw_label:'Password',pw_use_code:'Get a code instead',pw_wrong:'Wrong password, or none set yet. Sign in once with a code, then set it in Company documents.',pw_set:'Set my password (sign in without a code)',pw_new:'New password (at least 8 characters)',pw_save:'Save password',pw_short:'At least 8 characters.',pw_saved:'Password saved. Next time, enter it instead of the code.', fleet_title:'Fleet tracking',fleet_open:'Open fleet tracking full page',
  docs_login_lead:'Sign in with your SAF address. You will receive a 6-digit code by email.',email_saf:'SAF email address',send_code:'Get the code',code6:'Code received by email',sign_in:'Sign in',other_email:'Use another address',sign_out:'Sign out',
  code_sent:'Code sent to {e}. It may take a minute to arrive.',bad_email:'Use your @saf-helico.com address.',bad_code:'Enter the 6 digits of the code.',wrong_code:'Wrong or expired code. Ask for a new one.',rate:'Too many requests. Wait a minute and try again.',
  not_staff:'Your address is not registered as portal staff. Ask the Safety Manager to add it.',offline:'No internet connection. Documents need the network.',lib_missing:'The sign-in module could not load. Check the connection and reload the page.',
@@ -2850,7 +2869,7 @@ en:{home_title:'Crew applications',home_lead:'Choose what you want to do.',m_rep
  err_BRIEFER_UNKNOWN:'Briefer unknown or inactive in Crew Training.',err_TST_IDENTITY:'TST identity incomplete.',err_TST_SIGNATURE:'TST signature missing.',err_BRIEFER_SIGNATURE:'Briefer signature missing.',err_TOPICS_NONE:'No topic covered.',err_RATE:'Too many briefings sent today by this briefer.',err_DATE:'Briefing date out of range (30 days max).',err_generic:'Refused by the server: {m}',
  pr_title:'Task Specialist briefing certificate',pr_covered:'Covered',pr_not:'Not covered',pr_valid:'Valid until',pr_mission:'Mission',pr_site:'Place',pr_briefer:'Briefer',pr_tst:'Task Specialist',pr_onboard:'Flies on board',yes:'Yes',no:'No'},
 it:{home_title:'Applicazioni equipaggio',home_lead:'Scegli cosa vuoi fare.',m_report:'Segnala un evento, un pericolo o un problema di security',docs_title:'Documentazione aziendale',m_docs:'OM, SOP, Mini SOP, letture obbligatorie',tst_title:'Briefing TST',m_tst:'Fare il briefing a un Task Specialist e registrarlo nel Crew Training',foot:'SAF International · uso interno',
- report_open:'Apri il modulo a pagina intera',
+ report_open:'Apri il modulo a pagina intera', pw_label:'Password',pw_use_code:'Ricevi invece un codice',pw_wrong:'Password errata o non ancora impostata. Accedi una volta con un codice, poi impostala in Documentazione aziendale.',pw_set:'Imposta la mia password (accesso senza codice)',pw_new:'Nuova password (almeno 8 caratteri)',pw_save:'Salva la password',pw_short:'Almeno 8 caratteri.',pw_saved:'Password salvata. La prossima volta inseriscila al posto del codice.', fleet_title:'Tracciamento flotta',fleet_open:'Apri il tracciamento a pagina intera',
  docs_login_lead:'Accedi con il tuo indirizzo SAF. Riceverai un codice di 6 cifre via e-mail.',email_saf:'Indirizzo e-mail SAF',send_code:'Ricevi il codice',code6:'Codice ricevuto via e-mail',sign_in:'Accedi',other_email:'Usa un altro indirizzo',sign_out:'Esci',
  code_sent:'Codice inviato a {e}. Può impiegare un minuto ad arrivare.',bad_email:'Usa il tuo indirizzo @saf-helico.com.',bad_code:'Inserisci le 6 cifre del codice.',wrong_code:'Codice errato o scaduto. Richiedine uno nuovo.',rate:'Troppe richieste. Attendi un minuto e riprova.',
  not_staff:'Il tuo indirizzo non è registrato tra il personale del portale. Chiedi al Safety Manager di aggiungerlo.',offline:'Nessuna connessione Internet. La documentazione richiede la rete.',lib_missing:'Il modulo di accesso non si è caricato. Controlla la connessione e ricarica la pagina.',
@@ -2870,7 +2889,7 @@ it:{home_title:'Applicazioni equipaggio',home_lead:'Scegli cosa vuoi fare.',m_re
  err_BRIEFER_UNKNOWN:'Chi fa il briefing è sconosciuto o non attivo nel Crew Training.',err_TST_IDENTITY:'Identità del TST incompleta.',err_TST_SIGNATURE:'Firma del TST mancante.',err_BRIEFER_SIGNATURE:'Firma di chi fa il briefing mancante.',err_TOPICS_NONE:'Nessun punto trattato.',err_RATE:'Troppi briefing inviati oggi.',err_DATE:'Data del briefing fuori termine (max 30 giorni).',err_generic:'Rifiutato dal server: {m}',
  pr_title:'Attestato di briefing Task Specialist',pr_covered:'Trattato',pr_not:'Non trattato',pr_valid:'Valido fino al',pr_mission:'Missione',pr_site:'Luogo',pr_briefer:'Briefing di',pr_tst:'Task Specialist',pr_onboard:'Sale a bordo',yes:'Sì',no:'No'},
 es:{home_title:'Aplicaciones de tripulación',home_lead:'Elija lo que quiere hacer.',m_report:'Notificar un suceso, un peligro o un problema de seguridad',docs_title:'Documentación de la compañía',m_docs:'OM, SOP, Mini SOP, lecturas obligatorias',tst_title:'Briefing TST',m_tst:'Dar el briefing a un Task Specialist y registrarlo en Crew Training',foot:'SAF International · uso interno',
- report_open:'Abrir el formulario a pantalla completa',
+ report_open:'Abrir el formulario a pantalla completa', pw_label:'Contraseña',pw_use_code:'Recibir un código en su lugar',pw_wrong:'Contraseña incorrecta o aún no definida. Inicie sesión una vez con un código y luego defínala en Documentación de la compañía.',pw_set:'Definir mi contraseña (acceso sin código)',pw_new:'Nueva contraseña (mínimo 8 caracteres)',pw_save:'Guardar la contraseña',pw_short:'Mínimo 8 caracteres.',pw_saved:'Contraseña guardada. La próxima vez, introdúzcala en lugar del código.', fleet_title:'Seguimiento de flota',fleet_open:'Abrir el seguimiento a pantalla completa',
  docs_login_lead:'Conéctese con su dirección SAF. Recibirá un código de 6 cifras por correo.',email_saf:'Correo electrónico SAF',send_code:'Recibir el código',code6:'Código recibido por correo',sign_in:'Conectarse',other_email:'Usar otra dirección',sign_out:'Desconectarse',
  code_sent:'Código enviado a {e}. Puede tardar un minuto.',bad_email:'Use su dirección @saf-helico.com.',bad_code:'Introduzca las 6 cifras del código.',wrong_code:'Código incorrecto o caducado. Pida uno nuevo.',rate:'Demasiadas solicitudes. Espere un minuto y vuelva a intentarlo.',
  not_staff:'Su dirección no está registrada en el personal del portal. Pida al Safety Manager que la añada.',offline:'Sin conexión a Internet. La documentación necesita la red.',lib_missing:'El módulo de conexión no se ha cargado. Compruebe la conexión y recargue la página.',
@@ -2911,7 +2930,7 @@ function applyLang(){
   document.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
   $('d-q').placeholder = T('search');
-  setWhere();
+  setWhere(); if(typeof pwSync === 'function') pwSync();
   drawItems(); updateTst(); renderQueue(); pvApply(); renderBadges(); drawTrainers();
   if(DOCS.ready) renderDocs();
   if(view === 'brief') renderBriefHead();
@@ -2921,9 +2940,9 @@ function applyLang(){
 document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.l; LS.set(K.lang, lang); applyLang(); }));
 
 /* ── Navigation (le bouton retour du téléphone fonctionne) ── */
-const VIEWS = ['home','report','docs','tst','brief','pv'];
+const VIEWS = ['home','report','docs','tst','brief','pv','fleet'];
 let view = 'home';
-function setWhere(){ $('where').textContent = view === 'home' ? 'SAF Mobile' : view === 'report' ? 'Safety Report' : view === 'docs' ? T('docs_title') : view === 'brief' ? '' : view === 'pv' ? TP('tile_t') : T('tst_title'); }
+function setWhere(){ $('where').textContent = view === 'home' ? 'SAF Mobile' : view === 'report' ? 'Safety Report' : view === 'docs' ? T('docs_title') : view === 'brief' ? '' : view === 'pv' ? TP('tile_t') : view === 'fleet' ? T('fleet_title') : T('tst_title'); }
 function route(){
   const raw = (location.hash || '').replace('#','');
   const briefId = raw.startsWith('brief=') ? raw.slice(6) : null;
@@ -2936,6 +2955,7 @@ function route(){
   if(view === 'docs') docsEnter();
   if(view === 'tst') tstEnter();
   if(view === 'pv') pvEnter();
+  if(view === 'fleet') fleetEnter();
   if(view === 'brief') briefEnter(briefId);
   if(view === 'home') renderBadges();
   syncQueue(); syncPv();
@@ -2944,6 +2964,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 $('back').addEventListener('click', () => { location.hash = view === 'brief' ? 'tst' : ''; });
 window.addEventListener('hashchange', route);
 $('report-open').href = REPORT_URL;
+$('fleet-open').href = FLEET_URL;
 
 /* ════════════════ DOCUMENTATION ════════════════ */
 const DOCS = { ready:false, folders:[], docs:[], reads:{}, cur:null, email:'' };
@@ -2955,14 +2976,16 @@ function smsClient(){
   return sms;
 }
 function docsShow(which){ $('d-login').classList.toggle('hide', which !== 'login'); $('d-app').classList.toggle('hide', which !== 'app'); }
+function loginHere(where){ const L = $('d-login'), H = $('d-login-h'); if(where === 'fleet'){ $('v-fleet').prepend(L); H.dataset.t = 'fleet_title'; } else { $('v-docs').prepend(L); H.dataset.t = 'docs_title'; } H.textContent = T(H.dataset.t); if(where === 'fleet') L.after($('d-fatal')); else $('v-docs').append($('d-fatal')); }
 async function docsEnter(){
+  loginHere('docs');
   $('d-fatal').textContent = '';
   const c = smsClient();
   if(!c){ docsShow(''); $('d-fatal').textContent = navigator.onLine ? T('lib_missing') : T('offline'); return; }
   const { data } = await c.auth.getSession();
   if(!data || !data.session){ docsShow('login'); return; }
   DOCS.email = data.session.user.email || '';
-  docsShow('app'); $('d-me').textContent = T('signed_as', { e: DOCS.email });
+  docsShow('app'); $('d-me').textContent = T('signed_as', { e: DOCS.email }); pwSetShow();
   if(!DOCS.ready) await docsLoad();
 }
 async function docsLoad(){
@@ -3050,10 +3073,69 @@ function openSheet(d){
   }
 }
 
+/* ════════════════ SUIVI FLOTTE ════════════════
+   Page AS 332 du portail (/sms/SAF_Suivi_Flotte.html) affichée dans le module.
+   Même origine et même projet Supabase (SMS) : la session ouverte ici vaut pour la carte.
+   Sans session, la carte renverrait vers la connexion du portail : on montre donc d'abord
+   le formulaire de connexion par code e-mail de SAF Mobile. Accès réel : RLS (admin, editor, reader). */
+/* La session est transmise à la carte dans l'adresse (#access_token…), lue par supabase-js au
+   chargement : la carte n'a plus à redemander l'e-mail, même si SAF Mobile n'est pas ouvert sur
+   l'adresse du portail ou si le téléphone isole le stockage de la page intégrée (iPhone). */
+function fleetHash(ss){
+  const now = Math.floor(Date.now() / 1000), exp = ss.expires_at || (now + 3600);
+  return '#' + new URLSearchParams({ access_token: ss.access_token, refresh_token: ss.refresh_token, expires_in: String(Math.max(60, exp - now)), expires_at: String(exp), token_type: 'bearer', type: 'magiclink' }).toString();
+}
+async function fleetEnter(){
+  const fr = $('fleet-frame'), c = smsClient();
+  $('d-fatal').textContent = '';
+  if(!c){ loginHere('fleet'); docsShow(''); fr.classList.add('hide'); $('d-fatal').textContent = navigator.onLine ? T('lib_missing') : T('offline'); return; }
+  const { data } = await c.auth.getSession();
+  if(view !== 'fleet') return;
+  if(!data || !data.session){ loginHere('fleet'); docsShow('login'); fr.classList.add('hide'); $('fleet-alt').classList.add('hide'); return; }
+  docsShow(''); fr.classList.remove('hide'); $('fleet-alt').classList.remove('hide');
+  if(!fr.getAttribute('src')) fr.src = FLEET_URL + fleetHash(data.session);
+  $('fleet-open').href = FLEET_URL + fleetHash(data.session);
+}
+
+/* Connexion par mot de passe, réservée aux comptes listés ici (le code e-mail reste la règle pour tous).
+   Le mot de passe est défini une fois, après une connexion par code, dans Documentation compagnie. */
+var PW_ACCOUNTS = ['xavier.bouvet@saf-helico.com'];
+var pwMode = false;
+function pwSync(){
+  const e = $('d-email').value.trim().toLowerCase();
+  pwMode = (PW_ACCOUNTS || []).includes(e) && !$('d-pw-code').dataset.off;
+  $('d-pw-box').classList.toggle('hide', !pwMode);
+  $('d-pw-code').classList.toggle('hide', !pwMode);
+  $('d-send').textContent = T(pwMode ? 'sign_in' : 'send_code');
+}
+$('d-email').addEventListener('input', () => { delete $('d-pw-code').dataset.off; pwSync(); });
+$('d-pw-code').onclick = () => { $('d-pw-code').dataset.off = '1'; pwSync(); };
+$('d-pw').addEventListener('keydown', e => { if(e.key === 'Enter') $('d-send').click(); });
+async function pwSignIn(e){
+  const c = smsClient(); if(!c){ $('d-err').textContent = T('lib_missing'); return; }
+  $('d-send').disabled = true;
+  const r = await c.auth.signInWithPassword({ email: e, password: $('d-pw').value });
+  $('d-send').disabled = false;
+  if(r.error){ $('d-err').textContent = /rate|too many/i.test(r.error.message) ? T('rate') : T('pw_wrong'); return; }
+  $('d-pw').value = ''; DOCS.ready = false; if(view === 'fleet') fleetEnter(); else docsEnter();
+}
+function pwSetShow(){ $('d-pwset').classList.toggle('hide', !PW_ACCOUNTS.includes((DOCS.email || '').toLowerCase())); }
+$('d-pwset-open').onclick = () => { $('d-pwset-form').classList.toggle('hide'); $('d-pwset-msg').textContent = ''; $('d-pw-new').focus(); };
+$('d-pwset-save').onclick = async () => {
+  const pw = $('d-pw-new').value, m = $('d-pwset-msg'); m.className = 'msg err';
+  if(pw.length < 8){ m.textContent = T('pw_short'); return; }
+  $('d-pwset-save').disabled = true;
+  const r = await smsClient().auth.updateUser({ password: pw });
+  $('d-pwset-save').disabled = false;
+  if(r.error){ m.textContent = r.error.message; return; }
+  $('d-pw-new').value = ''; m.className = 'msg'; m.textContent = T('pw_saved');
+};
+
 /* connexion par code e-mail — même mécanisme que le portail */
 $('d-send').onclick = async () => {
   const e = $('d-email').value.trim().toLowerCase(); $('d-err').textContent = '';
   if(!/^[^@\s]+@saf-helico\.com$/i.test(e)){ $('d-err').textContent = T('bad_email'); return; }
+  if(pwMode) return pwSignIn(e);
   const c = smsClient(); if(!c){ $('d-err').textContent = T('lib_missing'); return; }
   $('d-send').disabled = true;
   const r = await c.auth.signInWithOtp({ email: e, options:{ shouldCreateUser:true } });
@@ -3069,12 +3151,12 @@ $('d-verify').onclick = async () => {
   const r = await smsClient().auth.verifyOtp({ email: $('d-email').value.trim().toLowerCase(), token: code, type:'email' });
   $('d-verify').disabled = false;
   if(r.error){ $('d-err').textContent = T('wrong_code'); return; }
-  DOCS.ready = false; docsEnter();
+  DOCS.ready = false; if(view === 'fleet') fleetEnter(); else docsEnter();
 };
 $('d-code').addEventListener('input', () => { const v = $('d-code').value.replace(/\D/g, '').slice(0, 6); $('d-code').value = v; if(v.length === 6) $('d-verify').click(); });
 $('d-email').addEventListener('keydown', e => { if(e.key === 'Enter') $('d-send').click(); });
 $('d-restart').onclick = () => { $('d-step2').classList.add('hide'); $('d-step1').classList.remove('hide'); $('d-err').textContent = ''; };
-$('d-out').onclick = async () => { try{ await smsClient().auth.signOut(); }catch(e){} DOCS.ready = false; DOCS.docs = []; DOCS.reads = {}; $('d-step2').classList.add('hide'); $('d-step1').classList.remove('hide'); docsShow('login'); renderBadges(); };
+$('d-out').onclick = async () => { try{ await smsClient().auth.signOut(); }catch(e){} $('fleet-frame').removeAttribute('src'); DOCS.ready = false; DOCS.docs = []; DOCS.reads = {}; $('d-step2').classList.add('hide'); $('d-step1').classList.remove('hide'); docsShow('login'); renderBadges(); };
 
 /* ════════════════ BRIEFING TST (QR code) ════════════════
    Formateur : ouvre une session (adresse Crew Training + mission + signature)
