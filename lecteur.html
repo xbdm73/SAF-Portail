@@ -51,6 +51,9 @@ li{margin:3px 0}
 .fr-only .en-t{display:none}.en-only .fr-t{display:none}
 body.both .fr-t{display:block;font-size:.93em;margin-top:2px}
 body.both h1 .fr-t,body.both h2 .fr-t,body.both h3 .fr-t,body.both h4 .fr-t{font-size:.72em;font-weight:500}
+/* Une seule langue (?lang=, ouvert depuis SAF Mobile) : fr = français, anglais seulement là où la traduction manque */
+body.lang-fr .en-t.tr{display:none}body.lang-fr .fr-t{display:block;font-style:normal;color:inherit}body.lang-fr span.fr-t{display:inline}
+body.lang-fr .miss{display:inline-block}body.lang-en .fr-t{display:none}
 .miss{display:none;font-size:10.5px;font-style:normal;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;color:var(--muted);vertical-align:middle}
 .tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
@@ -115,6 +118,8 @@ const IMG = /*IMG_JSON*/null;
   /* Traductions FR : celles du document + mémoire de traduction partagée (table portal_translations),
      lue avec la session du portail ouvert dans le même navigateur. Les plus récentes l'emportent. */
   const allKeys = new Set(); doc.segments.forEach(s => { if (s.k) allKeys.add(s.k); (s.rows || []).forEach(r => r.forEach(c => c.k && allKeys.add(c.k))); });
+  const LANG = (params.get("lang") || "").toLowerCase();
+  const TL = LANG === "it" || LANG === "es" ? LANG : "fr";   // langue de traduction affichée (fr par défaut, portail EN+FR)
   async function dbFr(keys) {
     const out = {};
     try {
@@ -125,22 +130,22 @@ const IMG = /*IMG_JSON*/null;
       if (!at) return out;
       const list = [...keys];
       for (let i = 0; i < list.length; i += 150) {
-        const r = await fetch(URL + "/rest/v1/portal_translations?select=k,fr&k=in.(" + list.slice(i, i + 150).join(",") + ")",
+        const r = await fetch(URL + "/rest/v1/portal_translations?select=k," + TL + "&k=in.(" + list.slice(i, i + 150).join(",") + ")",
           { headers: { apikey: ANON, Authorization: "Bearer " + at } });
         if (!r.ok) break;
-        (await r.json()).forEach(x => { out[x.k] = x.fr; });
+        (await r.json()).forEach(x => { if (x[TL]) out[x.k] = x[TL]; });
       }
     } catch (e) {}
     return out;
   }
-  const FR = Object.assign({}, doc.fr || {}, await dbFr(allKeys));
+  const FR = Object.assign({}, doc[TL] || {}, await dbFr(allKeys));
   const hasFr = k => k && FR[k];
   // texte bilingue : <span class="en-t"> + <span class="fr-t">
   const bi = (en, k, block) => {
     const fr = k && FR[k] !== en && FR[k], tag = block ? "div" : "span";
     if (!en) return "";
-    return `<${tag} class="en-t" lang="en">${esc(en)}${fr ? "" : '<span class="miss fr-only-flag">EN</span>'}</${tag}>` +
-           (fr ? `<${tag} class="fr-t fr" lang="fr">${esc(fr)}</${tag}>` : "");
+    return `<${tag} class="en-t${fr ? " tr" : ""}" lang="en">${esc(en)}${fr ? "" : '<span class="miss fr-only-flag">EN</span>'}</${tag}>` +
+           (fr ? `<${tag} class="fr-t fr" lang="${TL}">${esc(fr)}</${tag}>` : "");
   };
   document.getElementById("t-title").textContent = `${doc.code} — ${doc.title}`;
   document.getElementById("t-meta").textContent = doc.issue || "";
@@ -149,7 +154,12 @@ const IMG = /*IMG_JSON*/null;
   const done = [...units].filter(k => FR[k]).length, pct = Math.round(100 * done / Math.max(1, units.size));
 
   const out = [], toc = [];
-  out.push(`<div class="note"><b>Copie de lecture</b>${doc.issue ? " — " + esc(doc.issue) : ""}. Le document de référence reste la version approuvée de la compagnie.
+  const NOTE = {
+    it: `<b>Copia di lettura</b>${doc.issue ? " — " + esc(doc.issue) : ""}. Il documento di riferimento resta la versione inglese approvata della compagnia. La versione italiana è una traduzione di lavoro, non opponibile (IT: ${pct} %).${doc.pdf ? ` <a href="${esc(doc.pdf)}">PDF ufficiale</a>` : ""}`,
+    es: `<b>Copia de lectura</b>${doc.issue ? " — " + esc(doc.issue) : ""}. El documento de referencia sigue siendo la versión inglesa aprobada de la compañía. La versión española es una traducción de trabajo, no oponible (ES: ${pct} %).${doc.pdf ? ` <a href="${esc(doc.pdf)}">PDF oficial</a>` : ""}` };
+  if (NOTE[LANG]) out.push(`<div class="note">${NOTE[LANG]}</div>`);
+  else if (LANG && LANG !== "fr") out.push(`<div class="note"><b>Reading copy</b>${doc.issue ? " — " + esc(doc.issue) : ""}. The reference document is the company's approved English version.${doc.pdf ? ` <a href="${esc(doc.pdf)}">Official PDF</a>` : ""}</div>`);
+  else out.push(`<div class="note"><b>Copie de lecture</b>${doc.issue ? " — " + esc(doc.issue) : ""}. Le document de référence reste la version approuvée de la compagnie.
     La version française est une traduction de travail, non opposable (FR : ${pct} %).${doc.pdf ? ` <a href="${esc(doc.pdf)}">PDF officiel</a>` : ""}</div>`);
   let list = [];               // pile de listes ouvertes
   const closeLists = (to = -1) => { while (list.length > to + 1) out.push(list.pop() === "ol" ? "</ol>" : "</ul>"); };
@@ -159,7 +169,7 @@ const IMG = /*IMG_JSON*/null;
       const lv = +s.type[1], tag = lv === 1 ? "h1" : "h" + Math.min(4, lv);
       const label = (s.num ? `<span class="num">${esc(s.num)}</span>` : "");
       out.push(`<${tag} id="${s.id}"${lv === 1 ? ' class="ch"' : ""}>${label}${bi(s.en, s.k)}${s.refs ? `<span class="refs">${esc(s.refs)}</span>` : ""}</${tag}>`);
-      if (lv <= 2) toc.push(`<a class="h${lv}" href="#${s.id}" data-id="${s.id}">${s.num ? esc(s.num) + " " : ""}${esc(s.en)}${FR[s.k] ? `<span class="fr-t fr" style="display:block;font-size:.9em">${esc(FR[s.k])}</span>` : ""}</a>`);
+      if (lv <= 2) toc.push(`<a class="h${lv}" href="#${s.id}" data-id="${s.id}">${s.num ? esc(s.num) + " " : ""}<span class="en-t${FR[s.k] ? " tr" : ""}">${esc(s.en)}</span>${FR[s.k] ? `<span class="fr-t fr" style="display:block;font-size:.9em">${esc(FR[s.k])}</span>` : ""}</a>`);
     } else if (s.type === "li") {
       const kind = s.ol ? "ol" : "ul";
       while (list.length > s.lvl + 1) out.push(list.pop() === "ol" ? "</ol>" : "</ul>");
@@ -179,7 +189,10 @@ const IMG = /*IMG_JSON*/null;
   document.getElementById("toc-links").innerHTML = toc.join("");
 
   // une seule présentation : anglais + traduction française en dessous (EN+FR)
-  document.body.classList.add("both");
+  // depuis SAF Mobile (?lang=) : une seule langue, celle choisie dans l'app (fr, it, es : traduction, anglais là où elle manque)
+  if (LANG === "fr" || LANG === "it" || LANG === "es") { document.body.classList.remove("both"); document.body.classList.add("lang-fr"); document.documentElement.lang = LANG; }
+  else if (LANG) { document.body.classList.remove("both"); document.body.classList.add("lang-en"); document.documentElement.lang = "en"; }
+  else document.body.classList.add("both");
 
   // sommaire mobile
   const body = document.body;
@@ -212,6 +225,11 @@ const IMG = /*IMG_JSON*/null;
     hits.textContent = marks.length ? `${marks.length} résultat(s) — Entrée pour le suivant` : "Aucun résultat";
   };
   let tmr; q.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(run, 250); });
+  // ouvert depuis la recherche de SAF Mobile : passage visé (#id) et mots recherchés surlignés (?q=)
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (params.get("q")) { q.value = params.get("q"); run(); }
+  if (target) setTimeout(() => { target.scrollIntoView({ block: "start" }); target.style.transition = "background 1.5s"; target.style.background = "#fff3b0"; setTimeout(() => target.style.background = "", 2500); }, 50);
+  else if (marks.length) setTimeout(() => marks[0].scrollIntoView({ block: "center" }), 50);
   q.addEventListener("keydown", e => {
     if (e.key === "Enter" && marks.length) {
       const vis = marks.filter(m => m.offsetParent); if (!vis.length) return;

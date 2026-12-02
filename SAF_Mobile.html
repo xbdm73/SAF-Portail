@@ -156,6 +156,9 @@ input:focus,select:focus{border-color:var(--docs)}
 .li .k.fd{background:#e4ecf6;color:var(--docs)}
 .li .k.pdf{background:#fde8e6;color:var(--report)}
 .li .k.htm{background:#e1f2e9;color:var(--tst)}
+.hit{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 14px;cursor:pointer;font-size:14.5px;line-height:1.4;color:var(--ink)}
+.hit:first-of-type{border-top:0}.hit:active{background:#f1f6fb}.hit .pg{font-weight:700;color:var(--docs);margin-right:6px}.hit mark{background:#ffe58a;color:inherit;padding:0 1px;border-radius:2px}
+.hgrp{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0}.hgrp>b{display:block;padding:11px 14px;background:#eef4fa;font-size:15px}.hgrp>b small{font-weight:400;color:var(--ink2);margin-left:6px}
 .li .t{flex:1;min-width:0}
 .li .t b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .li .t small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px}
@@ -277,7 +280,7 @@ input:focus,select:focus{border-color:var(--docs)}
     </div>
   </nav>
   <p class="orbit-hint" id="orbit-hint"></p>
-  <p class="foot"><span data-t="foot"></span> · v1.5.1</p>
+  <p class="foot"><span data-t="foot"></span> · v1.7</p>
 </main>
 
 <!-- ═════════ SAFETY REPORT ═════════ -->
@@ -334,6 +337,7 @@ input:focus,select:focus{border-color:var(--docs)}
     <div id="d-must"></div>
     <div class="crumbs" id="d-crumbs"></div>
     <div id="d-list"></div>
+    <div id="d-hits"></div>
   </section>
   <p class="msg err" id="d-fatal"></p>
 </main>
@@ -2852,7 +2856,7 @@ fr:{home_title:'Applications équipage',home_lead:'Choisissez ce que vous voulez
  docs_login_lead:'Connectez-vous avec votre adresse SAF. Vous recevez un code à 6 chiffres par e-mail.',email_saf:'Adresse e-mail SAF',send_code:'Recevoir le code',code6:'Code reçu par e-mail',sign_in:'Se connecter',other_email:'Utiliser une autre adresse',sign_out:'Se déconnecter',
  code_sent:'Code envoyé à {e}. Il peut mettre une minute à arriver.',bad_email:'Utilisez votre adresse @saf-helico.com.',bad_code:'Saisissez les 6 chiffres du code.',wrong_code:'Code incorrect ou expiré. Demandez-en un nouveau.',rate:'Trop de demandes. Attendez une minute puis réessayez.',
  not_staff:'Votre adresse n’est pas inscrite dans le personnel du portail. Demandez au Safety Manager de l’ajouter.',offline:'Pas de connexion Internet. La documentation nécessite le réseau.',lib_missing:'Le module de connexion n’a pas pu se charger. Vérifiez la connexion puis rechargez la page.',
- search:'Rechercher un document',all_docs:'Tous les documents',to_read:'À lire',read:'Lu',must_read:'Lecture obligatoire',n_docs:'{n} doc.',no_doc:'Aucun document ici.',no_result:'Aucun document ne correspond.',signed_as:'Connecté : {e}',
+ search:'Rechercher un document',in_content:'Dans le contenu des documents',hits_wait:'Recherche dans tous les documents…',hits_none:'Aucun résultat dans le contenu des documents.',hits_n:'{n} passage(s)',hits_more:'Afficher les {n} autres',hits_short:'Tapez au moins 3 lettres pour chercher aussi dans le contenu.',p_page:'p. {n}',all_docs:'Tous les documents',to_read:'À lire',read:'Lu',must_read:'Lecture obligatoire',n_docs:'{n} doc.',no_doc:'Aucun document ici.',no_result:'Aucun document ne correspond.',signed_as:'Connecté : {e}',
  open_doc:'Ouvrir le document',ack_label:'J’ai lu et compris ce document',ack_btn:'Enregistrer ma lecture',ack_ok:'Lecture enregistrée.',ack_done:'Lecture enregistrée le {d}.',close:'Fermer',rev:'Rév.',issue:'Éd.',open_err:'Impossible d’ouvrir le document.',
  tst_lead:'Briefing obligatoire avant toute opération avec un Task Specialist (OM-A §8.2.1), valable 12 mois. Le TST lit la liste dans sa langue avec les boutons en haut.',
  sec_briefer:'Briefeur (pilote ou TSOP)',briefer_email:'Votre adresse e-mail (celle du Crew Training)',briefer_check:'Vérifier',change:'Changer',briefer_unknown:'Adresse inconnue du Crew Training ou personne inactive. Seuls les pilotes et TSOP actifs peuvent briefer.',briefer_offline:'Hors ligne : adresse conservée, elle sera vérifiée à l’envoi.',
@@ -2872,7 +2876,7 @@ en:{home_title:'Crew applications',home_lead:'Choose what you want to do.',m_rep
  docs_login_lead:'Sign in with your SAF address. You will receive a 6-digit code by email.',email_saf:'SAF email address',send_code:'Get the code',code6:'Code received by email',sign_in:'Sign in',other_email:'Use another address',sign_out:'Sign out',
  code_sent:'Code sent to {e}. It may take a minute to arrive.',bad_email:'Use your @saf-helico.com address.',bad_code:'Enter the 6 digits of the code.',wrong_code:'Wrong or expired code. Ask for a new one.',rate:'Too many requests. Wait a minute and try again.',
  not_staff:'Your address is not registered as portal staff. Ask the Safety Manager to add it.',offline:'No internet connection. Documents need the network.',lib_missing:'The sign-in module could not load. Check the connection and reload the page.',
- search:'Search a document',all_docs:'All documents',to_read:'To read',read:'Read',must_read:'Required reading',n_docs:'{n} doc.',no_doc:'No documents here.',no_result:'No matching document.',signed_as:'Signed in: {e}',
+ search:'Search a document',in_content:'Inside the documents',hits_wait:'Searching all documents…',hits_none:'No result inside the documents.',hits_n:'{n} passage(s)',hits_more:'Show the {n} others',hits_short:'Type at least 3 letters to also search inside the documents.',p_page:'p. {n}',all_docs:'All documents',to_read:'To read',read:'Read',must_read:'Required reading',n_docs:'{n} doc.',no_doc:'No documents here.',no_result:'No matching document.',signed_as:'Signed in: {e}',
  open_doc:'Open the document',ack_label:'I have read and understood this document',ack_btn:'Record my reading',ack_ok:'Reading recorded.',ack_done:'Reading recorded on {d}.',close:'Close',rev:'Rev.',issue:'Iss.',open_err:'The document could not be opened.',
  tst_lead:'Mandatory briefing before any operation with a Task Specialist (OM-A §8.2.1), valid 12 months. The TST reads the list in their language with the buttons at the top.',
  sec_briefer:'Briefer (pilot or TSOP)',briefer_email:'Your email address (the Crew Training one)',briefer_check:'Check',change:'Change',briefer_unknown:'Address unknown to Crew Training or person inactive. Only active pilots and TSOPs can brief.',briefer_offline:'Offline: address kept, it will be checked when sending.',
@@ -2892,7 +2896,7 @@ it:{home_title:'Applicazioni equipaggio',home_lead:'Scegli cosa vuoi fare.',m_re
  docs_login_lead:'Accedi con il tuo indirizzo SAF. Riceverai un codice di 6 cifre via e-mail.',email_saf:'Indirizzo e-mail SAF',send_code:'Ricevi il codice',code6:'Codice ricevuto via e-mail',sign_in:'Accedi',other_email:'Usa un altro indirizzo',sign_out:'Esci',
  code_sent:'Codice inviato a {e}. Può impiegare un minuto ad arrivare.',bad_email:'Usa il tuo indirizzo @saf-helico.com.',bad_code:'Inserisci le 6 cifre del codice.',wrong_code:'Codice errato o scaduto. Richiedine uno nuovo.',rate:'Troppe richieste. Attendi un minuto e riprova.',
  not_staff:'Il tuo indirizzo non è registrato tra il personale del portale. Chiedi al Safety Manager di aggiungerlo.',offline:'Nessuna connessione Internet. La documentazione richiede la rete.',lib_missing:'Il modulo di accesso non si è caricato. Controlla la connessione e ricarica la pagina.',
- search:'Cerca un documento',all_docs:'Tutti i documenti',to_read:'Da leggere',read:'Letto',must_read:'Lettura obbligatoria',n_docs:'{n} doc.',no_doc:'Nessun documento qui.',no_result:'Nessun documento corrispondente.',signed_as:'Connesso: {e}',
+ search:'Cerca un documento',in_content:'Nel contenuto dei documenti',hits_wait:'Ricerca in tutti i documenti…',hits_none:'Nessun risultato nel contenuto dei documenti.',hits_n:'{n} passaggio/i',hits_more:'Mostra gli altri {n}',hits_short:'Digita almeno 3 lettere per cercare anche nel contenuto.',p_page:'p. {n}',all_docs:'Tutti i documenti',to_read:'Da leggere',read:'Letto',must_read:'Lettura obbligatoria',n_docs:'{n} doc.',no_doc:'Nessun documento qui.',no_result:'Nessun documento corrispondente.',signed_as:'Connesso: {e}',
  open_doc:'Apri il documento',ack_label:'Ho letto e compreso questo documento',ack_btn:'Registra la lettura',ack_ok:'Lettura registrata.',ack_done:'Lettura registrata il {d}.',close:'Chiudi',rev:'Rev.',issue:'Ed.',open_err:'Impossibile aprire il documento.',
  tst_lead:'Briefing obbligatorio prima di ogni operazione con un Task Specialist (OM-A §8.2.1), valido 12 mesi. Il TST legge l’elenco nella sua lingua con i pulsanti in alto.',
  sec_briefer:'Chi fa il briefing (pilota o TSOP)',briefer_email:'Il tuo indirizzo e-mail (quello del Crew Training)',briefer_check:'Verifica',change:'Cambia',briefer_unknown:'Indirizzo sconosciuto al Crew Training o persona non attiva. Solo piloti e TSOP attivi possono fare il briefing.',briefer_offline:'Offline: indirizzo conservato, sarà verificato all’invio.',
@@ -2912,7 +2916,7 @@ es:{home_title:'Aplicaciones de tripulación',home_lead:'Elija lo que quiere hac
  docs_login_lead:'Conéctese con su dirección SAF. Recibirá un código de 6 cifras por correo.',email_saf:'Correo electrónico SAF',send_code:'Recibir el código',code6:'Código recibido por correo',sign_in:'Conectarse',other_email:'Usar otra dirección',sign_out:'Desconectarse',
  code_sent:'Código enviado a {e}. Puede tardar un minuto.',bad_email:'Use su dirección @saf-helico.com.',bad_code:'Introduzca las 6 cifras del código.',wrong_code:'Código incorrecto o caducado. Pida uno nuevo.',rate:'Demasiadas solicitudes. Espere un minuto y vuelva a intentarlo.',
  not_staff:'Su dirección no está registrada en el personal del portal. Pida al Safety Manager que la añada.',offline:'Sin conexión a Internet. La documentación necesita la red.',lib_missing:'El módulo de conexión no se ha cargado. Compruebe la conexión y recargue la página.',
- search:'Buscar un documento',all_docs:'Todos los documentos',to_read:'Por leer',read:'Leído',must_read:'Lectura obligatoria',n_docs:'{n} doc.',no_doc:'No hay documentos aquí.',no_result:'Ningún documento coincide.',signed_as:'Conectado: {e}',
+ search:'Buscar un documento',in_content:'En el contenido de los documentos',hits_wait:'Buscando en todos los documentos…',hits_none:'Ningún resultado en el contenido de los documentos.',hits_n:'{n} pasaje(s)',hits_more:'Mostrar los otros {n}',hits_short:'Escriba al menos 3 letras para buscar también en el contenido.',p_page:'p. {n}',all_docs:'Todos los documentos',to_read:'Por leer',read:'Leído',must_read:'Lectura obligatoria',n_docs:'{n} doc.',no_doc:'No hay documentos aquí.',no_result:'Ningún documento coincide.',signed_as:'Conectado: {e}',
  open_doc:'Abrir el documento',ack_label:'He leído y comprendido este documento',ack_btn:'Registrar mi lectura',ack_ok:'Lectura registrada.',ack_done:'Lectura registrada el {d}.',close:'Cerrar',rev:'Rev.',issue:'Ed.',open_err:'No se ha podido abrir el documento.',
  tst_lead:'Briefing obligatorio antes de cualquier operación con un Task Specialist (OM-A §8.2.1), válido 12 meses. El TST lee la lista en su idioma con los botones de arriba.',
  sec_briefer:'Quien da el briefing (piloto o TSOP)',briefer_email:'Su correo (el de Crew Training)',briefer_check:'Comprobar',change:'Cambiar',briefer_unknown:'Dirección desconocida en Crew Training o persona inactiva. Solo pilotos y TSOP activos pueden dar el briefing.',briefer_offline:'Sin conexión: dirección guardada, se comprobará al enviar.',
@@ -2951,7 +2955,7 @@ function applyLang(){
   $('d-q').placeholder = T('search'); $('r-q').placeholder = T('reg_search'); if(typeof REG !== 'undefined' && REG.rows) regRender();
   setWhere(); if(typeof pwSync === 'function') pwSync();
   drawItems(); updateTst(); renderQueue(); pvApply(); renderBadges(); drawTrainers();
-  if(DOCS.ready) renderDocs();
+  if(DOCS.ready) renderDocs(); if(typeof HITS !== 'undefined' && HITS.q) hitsRender();
   if(view === 'brief') renderBriefHead();
   if(view === 'tst' && currentSession()) drawQr(currentSession());
   if(!$('b-done').classList.contains('hide') && LAST) showDone(LAST.state, LAST.item, LAST.err);
@@ -3055,7 +3059,59 @@ $('v-docs').addEventListener('click', e => {
   const f = e.target.closest('[data-f]'); if(f){ DOCS.cur = f.dataset.f || null; renderDocs(); window.scrollTo(0, 0); return; }
   const d = e.target.closest('[data-doc]'); if(d) openSheet(DOCS.docs.find(x => x.id === d.dataset.doc));
 });
-$('d-q').addEventListener('input', renderDocs);
+$('d-q').addEventListener('input', () => { renderDocs(); hitsSchedule(); });
+
+/* ── Recherche plein texte dans tous les documents (portal_search : pages PDF et passages EN/FR) ── */
+const HITS = { q:'', rows:[], open:{}, tmr:null, seq:0 };
+const normTxt = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function hitsSchedule(){ clearTimeout(HITS.tmr); HITS.tmr = setTimeout(hitsRun, 450); }
+async function hitsRun(){
+  const q = $('d-q').value.trim(), box = $('d-hits');
+  if(!q){ box.innerHTML = ''; HITS.q = ''; return; }
+  if(normTxt(q).replace(/\s+/g, '').length < 3){ box.innerHTML = '<p class="note">' + h(T('hits_short')) + '</p>'; return; }
+  if(q === HITS.q) return;
+  const my = ++HITS.seq; box.innerHTML = '<h2>' + h(T('in_content')) + '</h2><p class="note">' + h(T('hits_wait')) + '</p>';
+  const r = await smsClient().rpc('portal_search', { p_q: q });
+  if(my !== HITS.seq) return;
+  if(r.error){ box.innerHTML = '<p class="msg err">' + h(navigator.onLine ? r.error.message : T('offline')) + '</p>'; return; }
+  HITS.q = q; HITS.rows = r.data || []; HITS.open = {}; hitsRender();
+}
+function markWords(text, q){
+  const words = normTxt(q).split(/\s+/).filter(w => w.length >= 2);
+  const nt = normTxt(text); const marks = new Array(text.length).fill(false);
+  if(nt.length === text.length) words.forEach(w => { let i = nt.indexOf(w); while(i >= 0){ for(let j = i; j < i + w.length; j++) marks[j] = true; i = nt.indexOf(w, i + w.length); } });
+  let out = '', on = false;
+  for(let i = 0; i < text.length; i++){ if(marks[i] !== on){ out += marks[i] ? '<mark>' : '</mark>'; on = marks[i]; } out += h(text[i]); }
+  return out + (on ? '</mark>' : '');
+}
+function hitsRender(){
+  const box = $('d-hits'), groups = [];
+  HITS.rows.forEach(x => { let g = groups.find(y => y.id === x.doc_id); if(!g){ g = { id:x.doc_id, title:x.title, path:x.storage_path, rows:[] }; groups.push(g); } g.rows.push(x); });
+  if(!groups.length){ box.innerHTML = '<h2>' + h(T('in_content')) + '</h2><p class="note">' + h(T('hits_none')) + '</p>'; return; }
+  box.innerHTML = '<h2>' + h(T('in_content')) + '</h2>' + groups.map(g => {
+    const max = HITS.open[g.id] ? g.rows.length : 3;
+    return '<div class="hgrp"><b>' + h(g.title) + '<small>' + h(T('hits_n', { n:g.rows.length })) + '</small></b>'
+      + g.rows.slice(0, max).map(x => '<button class="hit" type="button" data-hd="' + h(g.id) + '" data-hp="' + (x.page || '') + '" data-hs="' + h(x.seg || '') + '">'
+        + (x.page ? '<span class="pg">' + h(T('p_page', { n:x.page })) + '</span>' : '') + '…' + markWords(String(x.snippet || '').replace(/\s+/g, ' '), HITS.q) + '…</button>').join('')
+      + (g.rows.length > max ? '<button class="hit" type="button" data-hmore="' + h(g.id) + '"><b>' + h(T('hits_more', { n:g.rows.length - max })) + '</b></button>' : '') + '</div>';
+  }).join('');
+}
+$('d-hits').addEventListener('click', async e => {
+  const m = e.target.closest('[data-hmore]'); if(m){ HITS.open[m.dataset.hmore] = true; hitsRender(); return; }
+  const b = e.target.closest('[data-hd]'); if(!b) return;
+  const d = DOCS.docs.find(x => x.id === b.dataset.hd) || HITS.rows.find(x => x.doc_id === b.dataset.hd);
+  if(!d) return;
+  const path = d.storage_path, w = window.open('', '_blank');
+  try{
+    const s = await smsClient().storage.from(DOC_BUCKET).createSignedUrl(path, 900);
+    if(s.error || !s.data) throw (s.error || new Error('url'));
+    const url = /\.json$/i.test(path)
+      ? READER_URL + '?lang=' + lang + '&q=' + encodeURIComponent(HITS.q) + '&doc=' + encodeURIComponent(s.data.signedUrl) + (b.dataset.hs ? '#' + b.dataset.hs : '')
+      : s.data.signedUrl + (b.dataset.hp ? '#page=' + b.dataset.hp : '');
+    if(w) w.location.href = url; else location.href = url;
+  }catch(x){ if(w) w.close(); alertMsg(T('open_err') + ' ' + (x.message || '')); }
+});
+function alertMsg(t){ const box = $('d-hits'); const p = document.createElement('p'); p.className = 'msg err'; p.textContent = t; box.prepend(p); }
 
 function openSheet(d){
   if(!d) return;
@@ -3077,7 +3133,7 @@ function openSheet(d){
     try{
       const s = await smsClient().storage.from(DOC_BUCKET).createSignedUrl(d.storage_path, 900);
       if(s.error || !s.data) throw (s.error || new Error('url'));
-      const url = /\.json$/i.test(d.storage_path) ? READER_URL + '?doc=' + encodeURIComponent(s.data.signedUrl) : s.data.signedUrl;
+      const url = /\.json$/i.test(d.storage_path) ? READER_URL + '?lang=' + lang + '&doc=' + encodeURIComponent(s.data.signedUrl) : s.data.signedUrl;
       if(w) w.location.href = url; else location.href = url;
     }catch(e){ if(w) w.close(); const m = sh.querySelector('#s-msg'); m.className = 'msg err'; m.textContent = T('open_err') + ' ' + (e.message || ''); }
   };
@@ -3119,7 +3175,7 @@ async function fleetEnter(){
 
 /* Connexion par mot de passe, réservée aux comptes listés ici (le code e-mail reste la règle pour tous).
    Le mot de passe est défini une fois, après une connexion par code, dans Documentation compagnie. */
-var PW_ACCOUNTS = ['xavier.bouvet@saf-helico.com'];
+var PW_ACCOUNTS = ['xavier.bouvet@saf-helico.com', 'thierry.bergeret@saf-helico.com', 'sacha.carrere@saf-helico.com'];
 var pwMode = false;
 function pwSync(){
   const e = $('d-email').value.trim().toLowerCase();

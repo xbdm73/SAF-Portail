@@ -2284,9 +2284,10 @@ resolveRole();
     inp.onchange = async () => {
       const f = inp.files[0]; if(!f) return;
       let map;
-      try{ const j = JSON.parse(await f.text()); map = j && j.fr && typeof j.fr === 'object' ? j.fr : j; if(!map || typeof map !== 'object') throw 0; }
+      let col = 'fr';   // fichier { "fr": {…} }, { "it": {…} } ou { "es": {…} } ; à plat = français
+      try{ const j = JSON.parse(await f.text()); col = ['fr','it','es'].find(l => j && j[l] && typeof j[l] === 'object') || 'fr'; map = j && j[col] && typeof j[col] === 'object' ? j[col] : j; if(!map || typeof map !== 'object') throw 0; }
       catch(e){ toast(d('tr_bad'), true); return; }
-      const rows = Object.entries(map).filter(([k, v]) => /^t[0-9a-f]{12}$/.test(k) && typeof v === 'string' && v.trim()).map(([k, v]) => ({ k, fr:v, updated_at:new Date().toISOString() }));
+      const rows = Object.entries(map).filter(([k, v]) => /^t[0-9a-f]{12}$/.test(k) && typeof v === 'string' && v.trim()).map(([k, v]) => ({ k, [col]:v, updated_at:new Date().toISOString() }));
       if(!rows.length){ toast(d('tr_bad'), true); return; }
       toast(d('tr_run'));
       for(let i = 0; i < rows.length; i += 500){
