@@ -131,6 +131,11 @@ input:focus,select:focus{border-color:var(--docs)}
 /* ── Safety Report ── */
 #v-report{max-width:none;padding:0}
 #v-fleet{max-width:none;padding:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.chips button{border:1.5px solid #8fa9c2;background:#fff;border-radius:999px;padding:7px 13px;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--tst);border-color:var(--tst);color:#fff}
+.tag.ok{background:#dff3e8;color:var(--tst)}.tag.soon{background:#fff2d6;color:var(--warn)}.tag.exp{background:#fde8e6;color:var(--err)}
+.reg .li{cursor:default;align-items:flex-start}
 #v-fleet #d-login{max-width:640px;margin:0 auto;padding:16px}
 #v-fleet>.msg{max-width:640px;margin:0 auto;padding:12px 16px}
 #fleet-frame{display:block;width:100%;border:0;height:calc(100dvh - 58px - env(safe-area-inset-top,0px));background:#0D1B2A}
@@ -270,7 +275,7 @@ input:focus,select:focus{border-color:var(--docs)}
     </div>
   </nav>
   <p class="orbit-hint" id="orbit-hint"></p>
-  <p class="foot"><span data-t="foot"></span> · v1.4</p>
+  <p class="foot"><span data-t="foot"></span> · v1.5</p>
 </main>
 
 <!-- ═════════ SAFETY REPORT ═════════ -->
@@ -283,6 +288,17 @@ input:focus,select:focus{border-color:var(--docs)}
 <main id="v-fleet" class="hide">
   <iframe id="fleet-frame" class="hide" title="Suivi flotte" allow="geolocation; fullscreen"></iframe>
   <div class="report-alt" id="fleet-alt"><a id="fleet-open" href="#" target="_blank" rel="noopener" data-t="fleet_open"></a></div>
+</main>
+
+<!-- ═════════ TST FORMÉS (briefings enregistrés, projet SMS) ═════════ -->
+<main id="v-tstreg" class="hide">
+  <section id="r-app" class="hide">
+    <h1 data-t="reg_title"></h1>
+    <input type="search" id="r-q" autocomplete="off">
+    <div class="chips" id="r-chips"><button type="button" data-f="all" class="on" data-t="reg_all"></button><button type="button" data-f="ok" data-t="reg_valid"></button><button type="button" data-f="soon" data-t="reg_soon"></button><button type="button" data-f="exp" data-t="reg_exp"></button></div>
+    <p class="note" id="r-count" style="margin:6px 0 0"></p>
+    <div class="list reg" id="r-list"></div>
+  </section>
 </main>
 
 <!-- ═════════ DOCUMENTATION ═════════ -->
@@ -325,6 +341,7 @@ input:focus,select:focus{border-color:var(--docs)}
   <section id="t-setup">
     <h1 data-t="tst_title"></h1>
     <p class="lead" data-t="tst_lead"></p>
+    <button class="btn wide" id="t-reg" type="button" data-t="reg_open" style="margin:0 0 6px"></button>
 
     <h2 data-t="sec_briefer"></h2>
     <div class="panel">
@@ -2828,8 +2845,8 @@ const K = { lang:'safm_lang', briefer:'safm_briefer', queue:'safm_tst_queue', se
 const ITEMS = [["Type de mission", "Type of mission", "Tipo di missione", "Tipo de misión"], ["Responsabilité individuelle", "Individual responsibility", "Responsabilità individuale", "Responsabilidad individual"], ["Déroulement de l'opération", "Sequence of the operation", "Sequenza dell'operazione", "Secuencia de la operación"], ["Terrain / Obstacles", "Terrain / Obstacles", "Terreno / Ostacoli", "Terreno / Obstáculos"], ["Dangers / Zone dangereuse", "Hazards / Danger area", "Pericoli / Area pericolosa", "Peligros / Zona peligrosa"], ["Comportement autour de l'hélicoptère, y compris les procédures d'urgence", "Behavior around the helicopter, including emergency procedures", "Comportamento intorno all'elicottero, comprese le procedure di emergenza", "Comportamiento alrededor del helicóptero, incluidos los procedimientos de emergencia"], ["Procédures de chargement et de déchargement", "Loading and unloading procedures", "Procedure di carico e scarico", "Procedimientos de carga y descarga"], ["Utilisation de la porte en fonctionnement normal et en urgence", "Operation of the door in normal and emergency conditions", "Uso della porta in condizioni normali e di emergenza", "Uso de la puerta en condiciones normales y de emergencia"], ["Équipements de communication et signaux manuels", "Operation of communication equipment and use of hand signs", "Utilizzo delle apparecchiature di comunicazione e segnali manuali", "Uso del equipo de comunicación y señales manuales"], ["Précautions lors des atterrissages en pente", "Beware of slope landings", "Precauzioni durante gli atterraggi in pendenza", "Precauciones en los aterrizajes en pendiente"], ["Limitations de performance (hélicoptère, équipe)", "Restrictions on performance (helicopter, team)", "Limitazioni delle prestazioni (elicottero, squadra)", "Limitaciones de rendimiento (helicóptero, equipo)"], ["Consignes de sécurité, y compris interdiction de fumer à proximité du carburant", "Safety instructions, including a smoking ban near fuel", "Istruzioni di sicurezza, incluso il divieto di fumare vicino al carburante", "Instrucciones de seguridad, incluida la prohibición de fumar cerca del combustible"], ["Procédures d'urgence, y compris emplacement du matériel de premiers secours", "Emergency procedures, including location of first aid equipment", "Procedure di emergenza, inclusa la posizione dei dispositivi di primo soccorso", "Procedimientos de emergencia, incluida la ubicación del material de primeros auxilios"], ["Comportement à bord de l'hélicoptère, y compris procédures d'urgence", "Behavior in the helicopter, including emergency procedures", "Comportamento a bordo dell'elicottero, comprese le procedure di emergenza", "Comportamiento a bordo del helicóptero, incluidos los procedimientos de emergencia"], ["Rangement des outils et bagages à main", "Stowing of tools and hand luggage", "Stivaggio degli attrezzi e del bagaglio a mano", "Estiba de herramientas y equipaje de mano"], ["Comportement à l'embarquement et au débarquement", "Behavior during boarding and disembarking", "Comportamento durante l'imbarco e lo sbarco", "Comportamiento durante el embarque y desembarque"], ["Manipulation des moyens de communication et utilisation des signaux manuels", "Handling of communications equipment and use of hand signals", "Gestione delle apparecchiature di comunicazione e utilizzo dei segnali manuali", "Manejo de equipos de comunicación y uso de señales manuales"], ["Briefing sur les marchandises dangereuses à bord", "Dangerous goods carried onboard – briefing", "Briefing sulle merci pericolose trasportate a bordo", "Briefing sobre mercancías peligrosas a bordo"], ["Utilisation du système d'intercommunication", "Use of the intercommunication system", "Utilizzo del sistema interfonico", "Uso del sistema de intercomunicación"], ["Utilisation de la radio TFF66 (80 MHz)", "Use of the TFF66 radio (80 MHz)", "Utilizzo della radio TFF66 (80 MHz)", "Uso de la radio TFF66 (80 MHz)"], ["Utilisation du système de sirène", "Use of the siren system", "Utilizzo del sistema di sirena", "Uso del sistema de sirena"]];
 
 const I18N = {
-fr:{home_title:'Applications équipage',home_lead:'Choisissez ce que vous voulez faire.',m_report:'Signaler un événement, un danger ou un problème de sûreté',docs_title:'Documentation compagnie',m_docs:'OM, SOP, Mini SOP, documents à lire',tst_title:'Briefing TST',m_tst:'Briefer un Task Specialist et l’enregistrer au Crew Training',foot:'SAF International · usage interne',
- report_open:'Ouvrir le formulaire en pleine page', pw_label:'Mot de passe',pw_use_code:'Recevoir un code à la place',pw_wrong:'Mot de passe incorrect ou pas encore défini. Connectez-vous une fois par code, puis définissez-le dans Documentation compagnie.',pw_set:'Définir mon mot de passe (connexion sans code)',pw_new:'Nouveau mot de passe (8 caractères minimum)',pw_save:'Enregistrer le mot de passe',pw_short:'8 caractères minimum.',pw_saved:'Mot de passe enregistré. À la prochaine connexion, saisissez-le à la place du code.', fleet_title:'Suivi flotte',fleet_open:'Ouvrir le suivi en pleine page',
+fr:{home_title:'Applications équipage',home_lead:'Choisissez ce que vous voulez faire.',m_report:'Signaler un événement, un danger ou un problème de sûreté',docs_title:'Documentation compagnie',m_docs:'OM, SOP, Mini SOP, documents à lire',tst_title:'Briefing TST',m_tst:'Briefer un Task Specialist et consulter les TST formés',foot:'SAF International · usage interne',
+ report_open:'Ouvrir le formulaire en pleine page', reg_title:'TST formés',reg_t_ok:'Valide',reg_t_exp:'Expiré',reg_open:'Voir les TST formés et leur validité',reg_all:'Tous',reg_valid:'Valides',reg_soon:'À renouveler',reg_exp:'Expirés',reg_search:'Rechercher un nom ou une société',reg_count:'{n} TST',reg_none:'Aucun TST',reg_by:'Briefé le {d} par {b}',reg_until:'Valable jusqu’au {d}',reg_soon_t:'À renouveler avant le {d}',reg_exp_t:'Expiré depuis le {d}',reg_more:'{n} briefings enregistrés', pw_label:'Mot de passe',pw_use_code:'Recevoir un code à la place',pw_wrong:'Mot de passe incorrect ou pas encore défini. Connectez-vous une fois par code, puis définissez-le dans Documentation compagnie.',pw_set:'Définir mon mot de passe (connexion sans code)',pw_new:'Nouveau mot de passe (8 caractères minimum)',pw_save:'Enregistrer le mot de passe',pw_short:'8 caractères minimum.',pw_saved:'Mot de passe enregistré. À la prochaine connexion, saisissez-le à la place du code.', fleet_title:'Suivi flotte',fleet_open:'Ouvrir le suivi en pleine page',
  docs_login_lead:'Connectez-vous avec votre adresse SAF. Vous recevez un code à 6 chiffres par e-mail.',email_saf:'Adresse e-mail SAF',send_code:'Recevoir le code',code6:'Code reçu par e-mail',sign_in:'Se connecter',other_email:'Utiliser une autre adresse',sign_out:'Se déconnecter',
  code_sent:'Code envoyé à {e}. Il peut mettre une minute à arriver.',bad_email:'Utilisez votre adresse @saf-helico.com.',bad_code:'Saisissez les 6 chiffres du code.',wrong_code:'Code incorrect ou expiré. Demandez-en un nouveau.',rate:'Trop de demandes. Attendez une minute puis réessayez.',
  not_staff:'Votre adresse n’est pas inscrite dans le personnel du portail. Demandez au Safety Manager de l’ajouter.',offline:'Pas de connexion Internet. La documentation nécessite le réseau.',lib_missing:'Le module de connexion n’a pas pu se charger. Vérifiez la connexion puis rechargez la page.',
@@ -2841,15 +2858,15 @@ fr:{home_title:'Applications équipage',home_lead:'Choisissez ce que vous voulez
  sec_tst:'Task Specialist',last:'Nom',first:'Prénom',company:'Société / service',function:'Fonction',email:'E-mail',onboard:'Le TST embarque à bord de l’hélicoptère',
  sec_topics:'Points abordés',topics_hint:'Cochez seulement les points réellement expliqués. Les autres restent « non abordés » dans l’enregistrement.',covered:'{n} / {t} abordés',
  sec_sign:'Signatures',sig_tst:'Signature du TST',sig_briefer:'Signature du briefeur',sign_here:'Signez avec le doigt',clear:'Effacer',
- save:'Enregistrer le briefing',save_note:'Envoyé au Crew Training dès qu’il y a du réseau. Sans réseau, le briefing reste sur ce téléphone et part automatiquement plus tard.',
+ save:'Enregistrer le briefing',save_note:'Enregistré dans SAF Mobile dès qu’il y a du réseau. Sans réseau, le briefing reste sur ce téléphone et part automatiquement plus tard.',
  why_briefer:'Indiquez et vérifiez votre adresse de briefeur.',why_identity:'Renseignez le nom, le prénom et la société du TST.',why_email:'L’e-mail du TST n’est pas valide.',why_topics:'Cochez au moins un point abordé.',why_sigs:'Les deux signatures sont nécessaires.',
- sent_title:'Briefing enregistré',sent_text:'{p} est enregistré au Crew Training, en attente de validation par le NPCT. Valable jusqu’au {d}.',queued_title:'Briefing gardé sur ce téléphone',queued_text:'Pas de réseau : le briefing de {p} sera envoyé automatiquement au retour de la connexion. Ne désinstallez pas l’application d’ici là.',
- rejected_title:'Briefing refusé par le Crew Training',ref:'Référence {r}',next_tst:'Briefer un autre TST (même mission)',print:'Imprimer / PDF',to_home:'Retour à l’accueil',
+ sent_title:'Briefing enregistré',sent_text:'{p} est enregistré dans SAF Mobile. Briefing valable jusqu’au {d}.',queued_title:'Briefing gardé sur ce téléphone',queued_text:'Pas de réseau : le briefing de {p} sera envoyé automatiquement au retour de la connexion. Ne désinstallez pas l’application d’ici là.',
+ rejected_title:'Briefing refusé',ref:'Référence {r}',next_tst:'Briefer un autre TST (même mission)',print:'Imprimer / PDF',to_home:'Retour à l’accueil',
  sec_queue:'Briefings sur ce téléphone',retry:'Envoyer maintenant',q_wait:'en attente',q_err:'refusé',q_sent:'envoyé',queue_badge:'{n} briefing(s) en attente d’envoi',queue_none:'',
  err_BRIEFER_UNKNOWN:'Briefeur inconnu ou inactif au Crew Training.',err_TST_IDENTITY:'Identité du TST incomplète.',err_TST_SIGNATURE:'Signature du TST manquante.',err_BRIEFER_SIGNATURE:'Signature du briefeur manquante.',err_TOPICS_NONE:'Aucun point abordé.',err_RATE:'Trop de briefings envoyés aujourd’hui par ce briefeur.',err_DATE:'Date du briefing hors délai (30 jours max).',err_generic:'Refusé par le serveur : {m}',
  pr_title:'Attestation de briefing Task Specialist',pr_covered:'Abordé',pr_not:'Non abordé',pr_valid:'Valable jusqu’au',pr_mission:'Mission',pr_site:'Lieu',pr_briefer:'Briefeur',pr_tst:'Task Specialist',pr_onboard:'Embarque à bord',yes:'Oui',no:'Non'},
-en:{home_title:'Crew applications',home_lead:'Choose what you want to do.',m_report:'Report an occurrence, a hazard or a security issue',docs_title:'Company documents',m_docs:'OM, SOP, Mini SOP, required reading',tst_title:'TST briefing',m_tst:'Brief a Task Specialist and record it in Crew Training',foot:'SAF International · internal use',
- report_open:'Open the form full page', pw_label:'Password',pw_use_code:'Get a code instead',pw_wrong:'Wrong password, or none set yet. Sign in once with a code, then set it in Company documents.',pw_set:'Set my password (sign in without a code)',pw_new:'New password (at least 8 characters)',pw_save:'Save password',pw_short:'At least 8 characters.',pw_saved:'Password saved. Next time, enter it instead of the code.', fleet_title:'Fleet tracking',fleet_open:'Open fleet tracking full page',
+en:{home_title:'Crew applications',home_lead:'Choose what you want to do.',m_report:'Report an occurrence, a hazard or a security issue',docs_title:'Company documents',m_docs:'OM, SOP, Mini SOP, required reading',tst_title:'TST briefing',m_tst:'Brief a Task Specialist and view trained TSTs',foot:'SAF International · internal use',
+ report_open:'Open the form full page', reg_title:'Trained TSTs',reg_t_ok:'Valid',reg_t_exp:'Expired',reg_open:'View trained TSTs and their validity',reg_all:'All',reg_valid:'Valid',reg_soon:'To renew',reg_exp:'Expired',reg_search:'Search a name or a company',reg_count:'{n} TST',reg_none:'No TST',reg_by:'Briefed on {d} by {b}',reg_until:'Valid until {d}',reg_soon_t:'Renew before {d}',reg_exp_t:'Expired since {d}',reg_more:'{n} briefings recorded', pw_label:'Password',pw_use_code:'Get a code instead',pw_wrong:'Wrong password, or none set yet. Sign in once with a code, then set it in Company documents.',pw_set:'Set my password (sign in without a code)',pw_new:'New password (at least 8 characters)',pw_save:'Save password',pw_short:'At least 8 characters.',pw_saved:'Password saved. Next time, enter it instead of the code.', fleet_title:'Fleet tracking',fleet_open:'Open fleet tracking full page',
  docs_login_lead:'Sign in with your SAF address. You will receive a 6-digit code by email.',email_saf:'SAF email address',send_code:'Get the code',code6:'Code received by email',sign_in:'Sign in',other_email:'Use another address',sign_out:'Sign out',
  code_sent:'Code sent to {e}. It may take a minute to arrive.',bad_email:'Use your @saf-helico.com address.',bad_code:'Enter the 6 digits of the code.',wrong_code:'Wrong or expired code. Ask for a new one.',rate:'Too many requests. Wait a minute and try again.',
  not_staff:'Your address is not registered as portal staff. Ask the Safety Manager to add it.',offline:'No internet connection. Documents need the network.',lib_missing:'The sign-in module could not load. Check the connection and reload the page.',
@@ -2861,15 +2878,15 @@ en:{home_title:'Crew applications',home_lead:'Choose what you want to do.',m_rep
  sec_tst:'Task Specialist',last:'Last name',first:'First name',company:'Company / unit',function:'Function',email:'Email',onboard:'The TST flies on board the helicopter',
  sec_topics:'Topics covered',topics_hint:'Check only the topics actually explained. The others are recorded as “not covered”.',covered:'{n} / {t} covered',
  sec_sign:'Signatures',sig_tst:'TST signature',sig_briefer:'Briefer signature',sign_here:'Sign with your finger',clear:'Clear',
- save:'Save the briefing',save_note:'Sent to Crew Training as soon as there is network. Without network it stays on this phone and is sent automatically later.',
+ save:'Save the briefing',save_note:'Recorded in SAF Mobile as soon as there is network. Without network it stays on this phone and is sent automatically later.',
  why_briefer:'Enter and check your briefer address.',why_identity:'Enter the TST last name, first name and company.',why_email:'The TST email is not valid.',why_topics:'Check at least one covered topic.',why_sigs:'Both signatures are required.',
- sent_title:'Briefing saved',sent_text:'{p} is recorded in Crew Training, awaiting NPCT validation. Valid until {d}.',queued_title:'Briefing kept on this phone',queued_text:'No network: the briefing of {p} will be sent automatically when the connection returns. Do not uninstall the app until then.',
- rejected_title:'Briefing refused by Crew Training',ref:'Reference {r}',next_tst:'Brief another TST (same mission)',print:'Print / PDF',to_home:'Back to home',
+ sent_title:'Briefing saved',sent_text:'{p} is recorded in SAF Mobile. Briefing valid until {d}.',queued_title:'Briefing kept on this phone',queued_text:'No network: the briefing of {p} will be sent automatically when the connection returns. Do not uninstall the app until then.',
+ rejected_title:'Briefing refused',ref:'Reference {r}',next_tst:'Brief another TST (same mission)',print:'Print / PDF',to_home:'Back to home',
  sec_queue:'Briefings on this phone',retry:'Send now',q_wait:'waiting',q_err:'refused',q_sent:'sent',queue_badge:'{n} briefing(s) waiting to be sent',queue_none:'',
  err_BRIEFER_UNKNOWN:'Briefer unknown or inactive in Crew Training.',err_TST_IDENTITY:'TST identity incomplete.',err_TST_SIGNATURE:'TST signature missing.',err_BRIEFER_SIGNATURE:'Briefer signature missing.',err_TOPICS_NONE:'No topic covered.',err_RATE:'Too many briefings sent today by this briefer.',err_DATE:'Briefing date out of range (30 days max).',err_generic:'Refused by the server: {m}',
  pr_title:'Task Specialist briefing certificate',pr_covered:'Covered',pr_not:'Not covered',pr_valid:'Valid until',pr_mission:'Mission',pr_site:'Place',pr_briefer:'Briefer',pr_tst:'Task Specialist',pr_onboard:'Flies on board',yes:'Yes',no:'No'},
-it:{home_title:'Applicazioni equipaggio',home_lead:'Scegli cosa vuoi fare.',m_report:'Segnala un evento, un pericolo o un problema di security',docs_title:'Documentazione aziendale',m_docs:'OM, SOP, Mini SOP, letture obbligatorie',tst_title:'Briefing TST',m_tst:'Fare il briefing a un Task Specialist e registrarlo nel Crew Training',foot:'SAF International · uso interno',
- report_open:'Apri il modulo a pagina intera', pw_label:'Password',pw_use_code:'Ricevi invece un codice',pw_wrong:'Password errata o non ancora impostata. Accedi una volta con un codice, poi impostala in Documentazione aziendale.',pw_set:'Imposta la mia password (accesso senza codice)',pw_new:'Nuova password (almeno 8 caratteri)',pw_save:'Salva la password',pw_short:'Almeno 8 caratteri.',pw_saved:'Password salvata. La prossima volta inseriscila al posto del codice.', fleet_title:'Tracciamento flotta',fleet_open:'Apri il tracciamento a pagina intera',
+it:{home_title:'Applicazioni equipaggio',home_lead:'Scegli cosa vuoi fare.',m_report:'Segnala un evento, un pericolo o un problema di security',docs_title:'Documentazione aziendale',m_docs:'OM, SOP, Mini SOP, letture obbligatorie',tst_title:'Briefing TST',m_tst:'Fare il briefing a un Task Specialist e consultare i TST formati',foot:'SAF International · uso interno',
+ report_open:'Apri il modulo a pagina intera', reg_title:'TST formati',reg_t_ok:'Valido',reg_t_exp:'Scaduto',reg_open:'Vedi i TST formati e la loro validità',reg_all:'Tutti',reg_valid:'Validi',reg_soon:'Da rinnovare',reg_exp:'Scaduti',reg_search:'Cerca un nome o una società',reg_count:'{n} TST',reg_none:'Nessun TST',reg_by:'Briefing del {d} da {b}',reg_until:'Valido fino al {d}',reg_soon_t:'Da rinnovare entro il {d}',reg_exp_t:'Scaduto dal {d}',reg_more:'{n} briefing registrati', pw_label:'Password',pw_use_code:'Ricevi invece un codice',pw_wrong:'Password errata o non ancora impostata. Accedi una volta con un codice, poi impostala in Documentazione aziendale.',pw_set:'Imposta la mia password (accesso senza codice)',pw_new:'Nuova password (almeno 8 caratteri)',pw_save:'Salva la password',pw_short:'Almeno 8 caratteri.',pw_saved:'Password salvata. La prossima volta inseriscila al posto del codice.', fleet_title:'Tracciamento flotta',fleet_open:'Apri il tracciamento a pagina intera',
  docs_login_lead:'Accedi con il tuo indirizzo SAF. Riceverai un codice di 6 cifre via e-mail.',email_saf:'Indirizzo e-mail SAF',send_code:'Ricevi il codice',code6:'Codice ricevuto via e-mail',sign_in:'Accedi',other_email:'Usa un altro indirizzo',sign_out:'Esci',
  code_sent:'Codice inviato a {e}. Può impiegare un minuto ad arrivare.',bad_email:'Usa il tuo indirizzo @saf-helico.com.',bad_code:'Inserisci le 6 cifre del codice.',wrong_code:'Codice errato o scaduto. Richiedine uno nuovo.',rate:'Troppe richieste. Attendi un minuto e riprova.',
  not_staff:'Il tuo indirizzo non è registrato tra il personale del portale. Chiedi al Safety Manager di aggiungerlo.',offline:'Nessuna connessione Internet. La documentazione richiede la rete.',lib_missing:'Il modulo di accesso non si è caricato. Controlla la connessione e ricarica la pagina.',
@@ -2881,15 +2898,15 @@ it:{home_title:'Applicazioni equipaggio',home_lead:'Scegli cosa vuoi fare.',m_re
  sec_tst:'Task Specialist',last:'Cognome',first:'Nome',company:'Società / servizio',function:'Funzione',email:'E-mail',onboard:'Il TST sale a bordo dell’elicottero',
  sec_topics:'Punti trattati',topics_hint:'Seleziona solo i punti realmente spiegati. Gli altri restano «non trattati» nella registrazione.',covered:'{n} / {t} trattati',
  sec_sign:'Firme',sig_tst:'Firma del TST',sig_briefer:'Firma di chi fa il briefing',sign_here:'Firma con il dito',clear:'Cancella',
- save:'Registra il briefing',save_note:'Inviato al Crew Training appena c’è rete. Senza rete resta su questo telefono e parte automaticamente più tardi.',
+ save:'Registra il briefing',save_note:'Registrato in SAF Mobile appena c’è rete. Senza rete resta su questo telefono e parte automaticamente più tardi.',
  why_briefer:'Inserisci e verifica il tuo indirizzo.',why_identity:'Inserisci cognome, nome e società del TST.',why_email:'L’e-mail del TST non è valida.',why_topics:'Seleziona almeno un punto trattato.',why_sigs:'Servono entrambe le firme.',
- sent_title:'Briefing registrato',sent_text:'{p} è registrato nel Crew Training, in attesa di validazione dell’NPCT. Valido fino al {d}.',queued_title:'Briefing conservato su questo telefono',queued_text:'Nessuna rete: il briefing di {p} sarà inviato automaticamente al ritorno della connessione. Non disinstallare l’applicazione fino ad allora.',
- rejected_title:'Briefing rifiutato dal Crew Training',ref:'Riferimento {r}',next_tst:'Briefing a un altro TST (stessa missione)',print:'Stampa / PDF',to_home:'Torna alla home',
+ sent_title:'Briefing registrato',sent_text:'{p} è registrato in SAF Mobile. Briefing valido fino al {d}.',queued_title:'Briefing conservato su questo telefono',queued_text:'Nessuna rete: il briefing di {p} sarà inviato automaticamente al ritorno della connessione. Non disinstallare l’applicazione fino ad allora.',
+ rejected_title:'Briefing rifiutato',ref:'Riferimento {r}',next_tst:'Briefing a un altro TST (stessa missione)',print:'Stampa / PDF',to_home:'Torna alla home',
  sec_queue:'Briefing su questo telefono',retry:'Invia ora',q_wait:'in attesa',q_err:'rifiutato',q_sent:'inviato',queue_badge:'{n} briefing in attesa di invio',queue_none:'',
  err_BRIEFER_UNKNOWN:'Chi fa il briefing è sconosciuto o non attivo nel Crew Training.',err_TST_IDENTITY:'Identità del TST incompleta.',err_TST_SIGNATURE:'Firma del TST mancante.',err_BRIEFER_SIGNATURE:'Firma di chi fa il briefing mancante.',err_TOPICS_NONE:'Nessun punto trattato.',err_RATE:'Troppi briefing inviati oggi.',err_DATE:'Data del briefing fuori termine (max 30 giorni).',err_generic:'Rifiutato dal server: {m}',
  pr_title:'Attestato di briefing Task Specialist',pr_covered:'Trattato',pr_not:'Non trattato',pr_valid:'Valido fino al',pr_mission:'Missione',pr_site:'Luogo',pr_briefer:'Briefing di',pr_tst:'Task Specialist',pr_onboard:'Sale a bordo',yes:'Sì',no:'No'},
-es:{home_title:'Aplicaciones de tripulación',home_lead:'Elija lo que quiere hacer.',m_report:'Notificar un suceso, un peligro o un problema de seguridad',docs_title:'Documentación de la compañía',m_docs:'OM, SOP, Mini SOP, lecturas obligatorias',tst_title:'Briefing TST',m_tst:'Dar el briefing a un Task Specialist y registrarlo en Crew Training',foot:'SAF International · uso interno',
- report_open:'Abrir el formulario a pantalla completa', pw_label:'Contraseña',pw_use_code:'Recibir un código en su lugar',pw_wrong:'Contraseña incorrecta o aún no definida. Inicie sesión una vez con un código y luego defínala en Documentación de la compañía.',pw_set:'Definir mi contraseña (acceso sin código)',pw_new:'Nueva contraseña (mínimo 8 caracteres)',pw_save:'Guardar la contraseña',pw_short:'Mínimo 8 caracteres.',pw_saved:'Contraseña guardada. La próxima vez, introdúzcala en lugar del código.', fleet_title:'Seguimiento de flota',fleet_open:'Abrir el seguimiento a pantalla completa',
+es:{home_title:'Aplicaciones de tripulación',home_lead:'Elija lo que quiere hacer.',m_report:'Notificar un suceso, un peligro o un problema de seguridad',docs_title:'Documentación de la compañía',m_docs:'OM, SOP, Mini SOP, lecturas obligatorias',tst_title:'Briefing TST',m_tst:'Dar el briefing a un Task Specialist y consultar los TST formados',foot:'SAF International · uso interno',
+ report_open:'Abrir el formulario a pantalla completa', reg_title:'TST formados',reg_t_ok:'Válido',reg_t_exp:'Caducado',reg_open:'Ver los TST formados y su validez',reg_all:'Todos',reg_valid:'Válidos',reg_soon:'Por renovar',reg_exp:'Caducados',reg_search:'Buscar un nombre o una empresa',reg_count:'{n} TST',reg_none:'Ningún TST',reg_by:'Briefing del {d} por {b}',reg_until:'Válido hasta el {d}',reg_soon_t:'Renovar antes del {d}',reg_exp_t:'Caducado desde el {d}',reg_more:'{n} briefings registrados', pw_label:'Contraseña',pw_use_code:'Recibir un código en su lugar',pw_wrong:'Contraseña incorrecta o aún no definida. Inicie sesión una vez con un código y luego defínala en Documentación de la compañía.',pw_set:'Definir mi contraseña (acceso sin código)',pw_new:'Nueva contraseña (mínimo 8 caracteres)',pw_save:'Guardar la contraseña',pw_short:'Mínimo 8 caracteres.',pw_saved:'Contraseña guardada. La próxima vez, introdúzcala en lugar del código.', fleet_title:'Seguimiento de flota',fleet_open:'Abrir el seguimiento a pantalla completa',
  docs_login_lead:'Conéctese con su dirección SAF. Recibirá un código de 6 cifras por correo.',email_saf:'Correo electrónico SAF',send_code:'Recibir el código',code6:'Código recibido por correo',sign_in:'Conectarse',other_email:'Usar otra dirección',sign_out:'Desconectarse',
  code_sent:'Código enviado a {e}. Puede tardar un minuto.',bad_email:'Use su dirección @saf-helico.com.',bad_code:'Introduzca las 6 cifras del código.',wrong_code:'Código incorrecto o caducado. Pida uno nuevo.',rate:'Demasiadas solicitudes. Espere un minuto y vuelva a intentarlo.',
  not_staff:'Su dirección no está registrada en el personal del portal. Pida al Safety Manager que la añada.',offline:'Sin conexión a Internet. La documentación necesita la red.',lib_missing:'El módulo de conexión no se ha cargado. Compruebe la conexión y recargue la página.',
@@ -2901,10 +2918,10 @@ es:{home_title:'Aplicaciones de tripulación',home_lead:'Elija lo que quiere hac
  sec_tst:'Task Specialist',last:'Apellidos',first:'Nombre',company:'Empresa / servicio',function:'Función',email:'Correo',onboard:'El TST embarca en el helicóptero',
  sec_topics:'Puntos tratados',topics_hint:'Marque solo los puntos realmente explicados. Los demás quedan «no tratados» en el registro.',covered:'{n} / {t} tratados',
  sec_sign:'Firmas',sig_tst:'Firma del TST',sig_briefer:'Firma de quien da el briefing',sign_here:'Firme con el dedo',clear:'Borrar',
- save:'Guardar el briefing',save_note:'Se envía a Crew Training en cuanto hay red. Sin red se queda en este teléfono y se envía automáticamente más tarde.',
+ save:'Guardar el briefing',save_note:'Se registra en SAF Mobile en cuanto hay red. Sin red se queda en este teléfono y se envía automáticamente más tarde.',
  why_briefer:'Indique y compruebe su dirección.',why_identity:'Indique apellidos, nombre y empresa del TST.',why_email:'El correo del TST no es válido.',why_topics:'Marque al menos un punto tratado.',why_sigs:'Se necesitan las dos firmas.',
- sent_title:'Briefing guardado',sent_text:'{p} está registrado en Crew Training, pendiente de validación por el NPCT. Válido hasta el {d}.',queued_title:'Briefing guardado en este teléfono',queued_text:'Sin red: el briefing de {p} se enviará automáticamente cuando vuelva la conexión. No desinstale la aplicación hasta entonces.',
- rejected_title:'Briefing rechazado por Crew Training',ref:'Referencia {r}',next_tst:'Briefing a otro TST (misma misión)',print:'Imprimir / PDF',to_home:'Volver al inicio',
+ sent_title:'Briefing guardado',sent_text:'{p} está registrado en SAF Mobile. Briefing válido hasta el {d}.',queued_title:'Briefing guardado en este teléfono',queued_text:'Sin red: el briefing de {p} se enviará automáticamente cuando vuelva la conexión. No desinstale la aplicación hasta entonces.',
+ rejected_title:'Briefing rechazado',ref:'Referencia {r}',next_tst:'Briefing a otro TST (misma misión)',print:'Imprimir / PDF',to_home:'Volver al inicio',
  sec_queue:'Briefings en este teléfono',retry:'Enviar ahora',q_wait:'pendiente',q_err:'rechazado',q_sent:'enviado',queue_badge:'{n} briefing(s) pendiente(s) de envío',queue_none:'',
  err_BRIEFER_UNKNOWN:'Quien da el briefing es desconocido o está inactivo en Crew Training.',err_TST_IDENTITY:'Identidad del TST incompleta.',err_TST_SIGNATURE:'Falta la firma del TST.',err_BRIEFER_SIGNATURE:'Falta la firma de quien da el briefing.',err_TOPICS_NONE:'Ningún punto tratado.',err_RATE:'Demasiados briefings enviados hoy.',err_DATE:'Fecha del briefing fuera de plazo (máx. 30 días).',err_generic:'Rechazado por el servidor: {m}',
  pr_title:'Certificado de briefing Task Specialist',pr_covered:'Tratado',pr_not:'No tratado',pr_valid:'Válido hasta el',pr_mission:'Misión',pr_site:'Lugar',pr_briefer:'Briefing de',pr_tst:'Task Specialist',pr_onboard:'Embarca',yes:'Sí',no:'No'}
@@ -2929,7 +2946,7 @@ function applyLang(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
-  $('d-q').placeholder = T('search');
+  $('d-q').placeholder = T('search'); $('r-q').placeholder = T('reg_search'); if(typeof REG !== 'undefined' && REG.rows) regRender();
   setWhere(); if(typeof pwSync === 'function') pwSync();
   drawItems(); updateTst(); renderQueue(); pvApply(); renderBadges(); drawTrainers();
   if(DOCS.ready) renderDocs();
@@ -2940,9 +2957,9 @@ function applyLang(){
 document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.l; LS.set(K.lang, lang); applyLang(); }));
 
 /* ── Navigation (le bouton retour du téléphone fonctionne) ── */
-const VIEWS = ['home','report','docs','tst','brief','pv','fleet'];
+const VIEWS = ['home','report','docs','tst','brief','pv','fleet','tstreg'];
 let view = 'home';
-function setWhere(){ $('where').textContent = view === 'home' ? 'SAF Mobile' : view === 'report' ? 'Safety Report' : view === 'docs' ? T('docs_title') : view === 'brief' ? '' : view === 'pv' ? TP('tile_t') : view === 'fleet' ? T('fleet_title') : T('tst_title'); }
+function setWhere(){ $('where').textContent = view === 'home' ? 'SAF Mobile' : view === 'report' ? 'Safety Report' : view === 'docs' ? T('docs_title') : view === 'brief' ? '' : view === 'pv' ? TP('tile_t') : view === 'fleet' ? T('fleet_title') : view === 'tstreg' ? T('reg_title') : T('tst_title'); }
 function route(){
   const raw = (location.hash || '').replace('#','');
   const briefId = raw.startsWith('brief=') ? raw.slice(6) : null;
@@ -2956,12 +2973,13 @@ function route(){
   if(view === 'tst') tstEnter();
   if(view === 'pv') pvEnter();
   if(view === 'fleet') fleetEnter();
+  if(view === 'tstreg') regEnter();
   if(view === 'brief') briefEnter(briefId);
   if(view === 'home') renderBadges();
   syncQueue(); syncPv();
 }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
-$('back').addEventListener('click', () => { location.hash = view === 'brief' ? 'tst' : ''; });
+$('back').addEventListener('click', () => { location.hash = view === 'brief' || view === 'tstreg' ? 'tst' : ''; });
 window.addEventListener('hashchange', route);
 $('report-open').href = REPORT_URL;
 $('fleet-open').href = FLEET_URL;
@@ -2976,7 +2994,7 @@ function smsClient(){
   return sms;
 }
 function docsShow(which){ $('d-login').classList.toggle('hide', which !== 'login'); $('d-app').classList.toggle('hide', which !== 'app'); }
-function loginHere(where){ const L = $('d-login'), H = $('d-login-h'); if(where === 'fleet'){ $('v-fleet').prepend(L); H.dataset.t = 'fleet_title'; } else { $('v-docs').prepend(L); H.dataset.t = 'docs_title'; } H.textContent = T(H.dataset.t); if(where === 'fleet') L.after($('d-fatal')); else $('v-docs').append($('d-fatal')); }
+function loginHere(where){ const L = $('d-login'), H = $('d-login-h'), other = where === 'fleet' || where === 'tstreg'; $('v-' + (other ? where : 'docs')).prepend(L); H.dataset.t = where === 'fleet' ? 'fleet_title' : where === 'tstreg' ? 'reg_title' : 'docs_title'; H.textContent = T(H.dataset.t); if(other) L.after($('d-fatal')); else $('v-docs').append($('d-fatal')); }
 async function docsEnter(){
   loginHere('docs');
   $('d-fatal').textContent = '';
@@ -3117,7 +3135,7 @@ async function pwSignIn(e){
   const r = await c.auth.signInWithPassword({ email: e, password: $('d-pw').value });
   $('d-send').disabled = false;
   if(r.error){ $('d-err').textContent = /rate|too many/i.test(r.error.message) ? T('rate') : T('pw_wrong'); return; }
-  $('d-pw').value = ''; DOCS.ready = false; if(view === 'fleet') fleetEnter(); else docsEnter();
+  $('d-pw').value = ''; DOCS.ready = false; if(view === 'fleet') fleetEnter(); else if(view === 'tstreg') regEnter(); else docsEnter();
 }
 function pwSetShow(){ $('d-pwset').classList.toggle('hide', !PW_ACCOUNTS.includes((DOCS.email || '').toLowerCase())); }
 $('d-pwset-open').onclick = () => { $('d-pwset-form').classList.toggle('hide'); $('d-pwset-msg').textContent = ''; $('d-pw-new').focus(); };
@@ -3130,6 +3148,47 @@ $('d-pwset-save').onclick = async () => {
   if(r.error){ m.textContent = r.error.message; return; }
   $('d-pw-new').value = ''; m.className = 'msg'; m.textContent = T('pw_saved');
 };
+
+/* ════════════════ TST FORMÉS ════════════════
+   Lecture de tst_briefing (projet SMS) par le personnel du portail connecté (RLS : portal_role()).
+   Une ligne par TST (nom + prénom) : le briefing le plus récent fait foi, validité 12 mois. */
+var REG = { rows:null, f:'all' };
+$('t-reg').onclick = () => { location.hash = 'tstreg'; };
+async function regEnter(){
+  const c = smsClient(); $('d-fatal').textContent = '';
+  if(!c){ loginHere('tstreg'); docsShow(''); $('r-app').classList.add('hide'); $('d-fatal').textContent = navigator.onLine ? T('lib_missing') : T('offline'); return; }
+  const { data } = await c.auth.getSession();
+  if(view !== 'tstreg') return;
+  if(!data || !data.session){ loginHere('tstreg'); docsShow('login'); $('r-app').classList.add('hide'); return; }
+  loginHere('tstreg'); docsShow(''); $('r-app').classList.remove('hide');
+  $('r-list').innerHTML = '<div class="empty">…</div>';
+  const r = await c.from('tst_briefing').select('ref,briefed_on,valid_until,tst_last_name,tst_first_name,tst_company,tst_function,flies_onboard,mission_ref,site,briefer_name,covered_count,topics_total')
+    .order('briefed_on', { ascending:false }).order('received_at', { ascending:false }).limit(5000);
+  if(r.error){ $('r-list').innerHTML = ''; $('d-fatal').textContent = navigator.onLine ? (r.error.message || String(r.error)) : T('offline'); return; }
+  const by = {};
+  (r.data || []).forEach(b => { const k = (b.tst_last_name + '|' + b.tst_first_name).toLowerCase(); if(!by[k]) by[k] = Object.assign({ n:1 }, b); else by[k].n++; });
+  REG.rows = Object.values(by).sort((a, b) => a.tst_last_name.localeCompare(b.tst_last_name) || a.tst_first_name.localeCompare(b.tst_first_name));
+  regRender();
+}
+function regState(b){ const d = Math.floor((new Date(b.valid_until + 'T23:59:59') - new Date()) / 864e5); return d < 0 ? 'exp' : d <= 30 ? 'soon' : 'ok'; }
+function regRender(){
+  if(!REG.rows) return;
+  const q = $('r-q').value.trim().toLowerCase();
+  const rows = REG.rows.filter(b => (REG.f === 'all' || regState(b) === REG.f) && (!q || (b.tst_last_name + ' ' + b.tst_first_name + ' ' + b.tst_company).toLowerCase().includes(q)));
+  $('r-count').textContent = T('reg_count', { n: rows.length });
+  $('r-list').innerHTML = rows.length ? rows.map(b => {
+    const st = regState(b), lab = { ok:T('reg_t_ok'), soon:T('reg_soon'), exp:T('reg_t_exp') }[st];
+    const until = T(st === 'exp' ? 'reg_exp_t' : st === 'soon' ? 'reg_soon_t' : 'reg_until', { d: fmtDate(b.valid_until) });
+    const sub = [b.tst_company, b.tst_function].filter(Boolean).join(' · ');
+    const ctx = [b.mission_ref, b.site].filter(Boolean).join(' · ');
+    return '<div class="li"><span class="t"><b>' + h(b.tst_last_name + ' ' + b.tst_first_name) + '<span class="tag ' + st + '">' + h(lab) + '</span></b>'
+      + '<small>' + h(sub) + '</small><small><b style="display:inline;font-weight:600">' + h(until) + '</b></small>'
+      + '<small>' + h(T('reg_by', { d: fmtDate(b.briefed_on), b: b.briefer_name })) + (ctx ? ' — ' + h(ctx) : '') + ' · ' + b.covered_count + '/' + b.topics_total + '</small>'
+      + (b.n > 1 ? '<small>' + h(T('reg_more', { n: b.n })) + '</small>' : '') + '</span></div>';
+  }).join('') : '<div class="empty">' + h(T('reg_none')) + '</div>';
+}
+$('r-q').addEventListener('input', regRender);
+document.querySelectorAll('#r-chips button').forEach(b => b.addEventListener('click', () => { REG.f = b.dataset.f; document.querySelectorAll('#r-chips button').forEach(x => x.classList.toggle('on', x === b)); regRender(); }));
 
 /* connexion par code e-mail — même mécanisme que le portail */
 $('d-send').onclick = async () => {
@@ -3151,19 +3210,19 @@ $('d-verify').onclick = async () => {
   const r = await smsClient().auth.verifyOtp({ email: $('d-email').value.trim().toLowerCase(), token: code, type:'email' });
   $('d-verify').disabled = false;
   if(r.error){ $('d-err').textContent = T('wrong_code'); return; }
-  DOCS.ready = false; if(view === 'fleet') fleetEnter(); else docsEnter();
+  DOCS.ready = false; if(view === 'fleet') fleetEnter(); else if(view === 'tstreg') regEnter(); else docsEnter();
 };
 $('d-code').addEventListener('input', () => { const v = $('d-code').value.replace(/\D/g, '').slice(0, 6); $('d-code').value = v; if(v.length === 6) $('d-verify').click(); });
 $('d-email').addEventListener('keydown', e => { if(e.key === 'Enter') $('d-send').click(); });
 $('d-restart').onclick = () => { $('d-step2').classList.add('hide'); $('d-step1').classList.remove('hide'); $('d-err').textContent = ''; };
-$('d-out').onclick = async () => { try{ await smsClient().auth.signOut(); }catch(e){} $('fleet-frame').removeAttribute('src'); DOCS.ready = false; DOCS.docs = []; DOCS.reads = {}; $('d-step2').classList.add('hide'); $('d-step1').classList.remove('hide'); docsShow('login'); renderBadges(); };
+$('d-out').onclick = async () => { try{ await smsClient().auth.signOut(); }catch(e){} $('fleet-frame').removeAttribute('src'); REG.rows = null; DOCS.ready = false; DOCS.docs = []; DOCS.reads = {}; $('d-step2').classList.add('hide'); $('d-step1').classList.remove('hide'); docsShow('login'); renderBadges(); };
 
 /* ════════════════ BRIEFING TST (QR code) ════════════════
    Formateur : ouvre une session (adresse Crew Training + mission + signature)
    → QR code. TST : flashe le QR code, coche les 21 points sur ordre du
    formateur, signe et envoie → Crew Training (statut « pending », 12 mois). */
 const I18N_TST = {
-fr:{sec_briefer:'Formateur',trainer_pick:'Votre nom (liste du Crew Training)',trainer_choose:'— Choisissez votre nom —',trainer_none:'Liste indisponible : connectez-vous au réseau',why_briefer:'Choisissez votre nom dans la liste des formateurs.',net_off:'Pas de connexion Internet. Réessayez quand le réseau revient.',onboard:'Je monte à bord de l’hélicoptère',queued_text:'Pas de réseau : le briefing de {p} est gardé sur ce téléphone et partira automatiquement au retour du réseau. Si vous fermez la page, rouvrez le même lien plus tard pour l’envoyer.',tst_lead:'Ouvrez une session : chaque TST flashe le QR code avec son téléphone, coche les points au fur et à mesure de vos explications, signe et envoie. Le briefing est enregistré au Crew Training, valable 12 mois (OM-A §8.2.1).',
+fr:{sec_briefer:'Formateur',trainer_pick:'Votre nom (liste du Crew Training)',trainer_choose:'— Choisissez votre nom —',trainer_none:'Liste indisponible : connectez-vous au réseau',why_briefer:'Choisissez votre nom dans la liste des formateurs.',net_off:'Pas de connexion Internet. Réessayez quand le réseau revient.',onboard:'Je monte à bord de l’hélicoptère',queued_text:'Pas de réseau : le briefing de {p} est gardé sur ce téléphone et partira automatiquement au retour du réseau. Si vous fermez la page, rouvrez le même lien plus tard pour l’envoyer.',tst_lead:'Ouvrez une session : chaque TST flashe le QR code avec son téléphone, coche les points au fur et à mesure de vos explications, signe et envoie. Le briefing est enregistré dans SAF Mobile, valable 12 mois (OM-A §8.2.1).',
  sig_briefer:'Votre signature',sig_briefer_note:'Vous signez une seule fois : votre signature accompagne chaque briefing reçu pendant la session.',open_session:'Créer le QR code',
  why_sig_brf:'Signez avant de créer le QR code.',qr_title:'Faites flasher ce QR code',qr_lead:'Chaque TST l’ouvre avec l’appareil photo de son téléphone. Expliquez ensuite les points un par un : il les coche au fur et à mesure.',
  sinfo:'Formateur : {b}{m} · valable jusqu’à {t}',share_link:'Partager le lien (SMS, WhatsApp…)',fill_here:'TST sans smartphone : remplir sur ce téléphone',received:'Briefings reçus',none_yet:'Aucun briefing reçu pour l’instant.',
@@ -3171,11 +3230,11 @@ fr:{sec_briefer:'Formateur',trainer_pick:'Votre nom (liste du Crew Training)',tr
  brief_title:'Briefing Task Specialist',b_by:'Briefing donné par {b}',b_mission:'Mission {m}',b_site:'Lieu : {s}',b_hint:'Cochez chaque point quand le formateur l’a expliqué. Choisissez votre langue en haut de l’écran.',
  b_offline:'Hors ligne : vous pouvez remplir le formulaire, il partira dès le retour du réseau.',bad_qr:'QR code non reconnu',bad_qr_text:'Ce QR code ne correspond à aucune session de briefing. Demandez au formateur de vous le montrer à nouveau.',
  closed_title:'Session terminée',closed_text:'Cette session de briefing est fermée. Demandez au formateur un nouveau QR code.',
- send_brief:'Signer et envoyer',send_note:'Le briefing est envoyé au Crew Training de SAF International. Sans réseau, il reste sur ce téléphone et part automatiquement plus tard.',
+ send_brief:'Signer et envoyer',send_note:'Le briefing est enregistré chez SAF International. Sans réseau, il reste sur ce téléphone et part automatiquement plus tard.',
  why_sig_tst:'Signez avant d’envoyer.',next_here:'Briefer un autre TST sur ce téléphone',back_session:'Retour au QR code',
  sent_text2:'Merci {p}. Votre briefing est enregistré, valable jusqu’au {d}. Vous pouvez fermer cette page.',
  err_SESSION_CLOSED:'La session de briefing est terminée. Demandez un nouveau QR code au formateur.',err_SESSION_UNKNOWN:'Session de briefing inconnue.',err_ALREADY_SENT:'Un briefing à ce nom a déjà été envoyé pendant cette session.',err_BAD_REF:'Formulaire invalide.'},
-en:{sec_briefer:'Briefer',trainer_pick:'Your name (Crew Training list)',trainer_choose:'— Choose your name —',trainer_none:'List unavailable: connect to the network',why_briefer:'Choose your name in the briefer list.',net_off:'No internet connection. Try again when the network returns.',onboard:'I will fly on board the helicopter',queued_text:'No network: the briefing of {p} is kept on this phone and will be sent automatically when the network returns. If you close the page, reopen the same link later to send it.',tst_lead:'Open a session: each TST scans the QR code with their phone, checks the topics as you explain them, signs and sends. The briefing is recorded in Crew Training, valid 12 months (OM-A §8.2.1).',
+en:{sec_briefer:'Briefer',trainer_pick:'Your name (Crew Training list)',trainer_choose:'— Choose your name —',trainer_none:'List unavailable: connect to the network',why_briefer:'Choose your name in the briefer list.',net_off:'No internet connection. Try again when the network returns.',onboard:'I will fly on board the helicopter',queued_text:'No network: the briefing of {p} is kept on this phone and will be sent automatically when the network returns. If you close the page, reopen the same link later to send it.',tst_lead:'Open a session: each TST scans the QR code with their phone, checks the topics as you explain them, signs and sends. The briefing is recorded in SAF Mobile, valid 12 months (OM-A §8.2.1).',
  sig_briefer:'Your signature',sig_briefer_note:'You sign once: your signature goes with every briefing received during the session.',open_session:'Create the QR code',
  why_sig_brf:'Sign before creating the QR code.',qr_title:'Have this QR code scanned',qr_lead:'Each TST opens it with their phone camera. Then explain the topics one by one: they check them as you go.',
  sinfo:'Briefer: {b}{m} · valid until {t}',share_link:'Share the link (SMS, WhatsApp…)',fill_here:'TST without a smartphone: fill in on this phone',received:'Briefings received',none_yet:'No briefing received yet.',
@@ -3183,11 +3242,11 @@ en:{sec_briefer:'Briefer',trainer_pick:'Your name (Crew Training list)',trainer_
  brief_title:'Task Specialist briefing',b_by:'Briefing given by {b}',b_mission:'Mission {m}',b_site:'Place: {s}',b_hint:'Check each topic when the briefer has explained it. Choose your language at the top of the screen.',
  b_offline:'Offline: you can fill in the form, it will be sent when the network returns.',bad_qr:'QR code not recognised',bad_qr_text:'This QR code does not match any briefing session. Ask the briefer to show it again.',
  closed_title:'Session ended',closed_text:'This briefing session is closed. Ask the briefer for a new QR code.',
- send_brief:'Sign and send',send_note:'The briefing is sent to SAF International Crew Training. Without network it stays on this phone and is sent automatically later.',
+ send_brief:'Sign and send',send_note:'The briefing is recorded by SAF International. Without network it stays on this phone and is sent automatically later.',
  why_sig_tst:'Sign before sending.',next_here:'Brief another TST on this phone',back_session:'Back to the QR code',
  sent_text2:'Thank you {p}. Your briefing is recorded, valid until {d}. You can close this page.',
  err_SESSION_CLOSED:'The briefing session has ended. Ask the briefer for a new QR code.',err_SESSION_UNKNOWN:'Unknown briefing session.',err_ALREADY_SENT:'A briefing under this name was already sent during this session.',err_BAD_REF:'Invalid form.'},
-it:{sec_briefer:'Istruttore',trainer_pick:'Il tuo nome (elenco Crew Training)',trainer_choose:'— Scegli il tuo nome —',trainer_none:'Elenco non disponibile: collegati alla rete',why_briefer:'Scegli il tuo nome nell’elenco degli istruttori.',net_off:'Nessuna connessione Internet. Riprova quando torna la rete.',onboard:'Salgo a bordo dell’elicottero',queued_text:'Nessuna rete: il briefing di {p} è conservato su questo telefono e sarà inviato automaticamente al ritorno della rete. Se chiudi la pagina, riapri lo stesso link più tardi per inviarlo.',tst_lead:'Apri una sessione: ogni TST scansiona il QR code con il proprio telefono, seleziona i punti man mano che li spieghi, firma e invia. Il briefing è registrato nel Crew Training, valido 12 mesi (OM-A §8.2.1).',
+it:{sec_briefer:'Istruttore',trainer_pick:'Il tuo nome (elenco Crew Training)',trainer_choose:'— Scegli il tuo nome —',trainer_none:'Elenco non disponibile: collegati alla rete',why_briefer:'Scegli il tuo nome nell’elenco degli istruttori.',net_off:'Nessuna connessione Internet. Riprova quando torna la rete.',onboard:'Salgo a bordo dell’elicottero',queued_text:'Nessuna rete: il briefing di {p} è conservato su questo telefono e sarà inviato automaticamente al ritorno della rete. Se chiudi la pagina, riapri lo stesso link più tardi per inviarlo.',tst_lead:'Apri una sessione: ogni TST scansiona il QR code con il proprio telefono, seleziona i punti man mano che li spieghi, firma e invia. Il briefing è registrato in SAF Mobile, valido 12 mesi (OM-A §8.2.1).',
  sig_briefer:'La tua firma',sig_briefer_note:'Firmi una sola volta: la tua firma accompagna ogni briefing ricevuto durante la sessione.',open_session:'Crea il QR code',
  why_sig_brf:'Firma prima di creare il QR code.',qr_title:'Fai scansionare questo QR code',qr_lead:'Ogni TST lo apre con la fotocamera del telefono. Poi spiega i punti uno alla volta: li seleziona man mano.',
  sinfo:'Istruttore: {b}{m} · valido fino alle {t}',share_link:'Condividi il link (SMS, WhatsApp…)',fill_here:'TST senza smartphone: compila su questo telefono',received:'Briefing ricevuti',none_yet:'Nessun briefing ricevuto per ora.',
@@ -3195,11 +3254,11 @@ it:{sec_briefer:'Istruttore',trainer_pick:'Il tuo nome (elenco Crew Training)',t
  brief_title:'Briefing Task Specialist',b_by:'Briefing di {b}',b_mission:'Missione {m}',b_site:'Luogo: {s}',b_hint:'Seleziona ogni punto quando l’istruttore l’ha spiegato. Scegli la tua lingua in alto.',
  b_offline:'Offline: puoi compilare il modulo, sarà inviato al ritorno della rete.',bad_qr:'QR code non riconosciuto',bad_qr_text:'Questo QR code non corrisponde a nessuna sessione. Chiedi all’istruttore di mostrarlo di nuovo.',
  closed_title:'Sessione terminata',closed_text:'Questa sessione di briefing è chiusa. Chiedi un nuovo QR code all’istruttore.',
- send_brief:'Firma e invia',send_note:'Il briefing è inviato al Crew Training di SAF International. Senza rete resta su questo telefono e parte automaticamente più tardi.',
+ send_brief:'Firma e invia',send_note:'Il briefing è registrato da SAF International. Senza rete resta su questo telefono e parte automaticamente più tardi.',
  why_sig_tst:'Firma prima di inviare.',next_here:'Briefing a un altro TST su questo telefono',back_session:'Torna al QR code',
  sent_text2:'Grazie {p}. Il tuo briefing è registrato, valido fino al {d}. Puoi chiudere questa pagina.',
  err_SESSION_CLOSED:'La sessione di briefing è terminata. Chiedi un nuovo QR code all’istruttore.',err_SESSION_UNKNOWN:'Sessione sconosciuta.',err_ALREADY_SENT:'Un briefing con questo nome è già stato inviato in questa sessione.',err_BAD_REF:'Modulo non valido.'},
-es:{sec_briefer:'Instructor',trainer_pick:'Su nombre (lista de Crew Training)',trainer_choose:'— Elija su nombre —',trainer_none:'Lista no disponible: conéctese a la red',why_briefer:'Elija su nombre en la lista de instructores.',net_off:'Sin conexión a Internet. Vuelva a intentarlo cuando vuelva la red.',onboard:'Voy a embarcar en el helicóptero',queued_text:'Sin red: el briefing de {p} se guarda en este teléfono y se enviará automáticamente cuando vuelva la red. Si cierra la página, vuelva a abrir el mismo enlace más tarde para enviarlo.',tst_lead:'Abra una sesión: cada TST escanea el código QR con su teléfono, marca los puntos a medida que usted los explica, firma y envía. El briefing queda registrado en Crew Training, válido 12 meses (OM-A §8.2.1).',
+es:{sec_briefer:'Instructor',trainer_pick:'Su nombre (lista de Crew Training)',trainer_choose:'— Elija su nombre —',trainer_none:'Lista no disponible: conéctese a la red',why_briefer:'Elija su nombre en la lista de instructores.',net_off:'Sin conexión a Internet. Vuelva a intentarlo cuando vuelva la red.',onboard:'Voy a embarcar en el helicóptero',queued_text:'Sin red: el briefing de {p} se guarda en este teléfono y se enviará automáticamente cuando vuelva la red. Si cierra la página, vuelva a abrir el mismo enlace más tarde para enviarlo.',tst_lead:'Abra una sesión: cada TST escanea el código QR con su teléfono, marca los puntos a medida que usted los explica, firma y envía. El briefing queda registrado en SAF Mobile, válido 12 meses (OM-A §8.2.1).',
  sig_briefer:'Su firma',sig_briefer_note:'Firma una sola vez: su firma acompaña cada briefing recibido durante la sesión.',open_session:'Crear el código QR',
  why_sig_brf:'Firme antes de crear el código QR.',qr_title:'Haga escanear este código QR',qr_lead:'Cada TST lo abre con la cámara de su teléfono. Después explique los puntos uno a uno: los marca a medida.',
  sinfo:'Instructor: {b}{m} · válido hasta las {t}',share_link:'Compartir el enlace (SMS, WhatsApp…)',fill_here:'TST sin smartphone: rellenar en este teléfono',received:'Briefings recibidos',none_yet:'Aún no se ha recibido ningún briefing.',
@@ -3207,7 +3266,7 @@ es:{sec_briefer:'Instructor',trainer_pick:'Su nombre (lista de Crew Training)',t
  brief_title:'Briefing Task Specialist',b_by:'Briefing dado por {b}',b_mission:'Misión {m}',b_site:'Lugar: {s}',b_hint:'Marque cada punto cuando el instructor lo haya explicado. Elija su idioma arriba.',
  b_offline:'Sin conexión: puede rellenar el formulario, se enviará cuando vuelva la red.',bad_qr:'Código QR no reconocido',bad_qr_text:'Este código QR no corresponde a ninguna sesión. Pida al instructor que lo muestre de nuevo.',
  closed_title:'Sesión terminada',closed_text:'Esta sesión de briefing está cerrada. Pida un nuevo código QR al instructor.',
- send_brief:'Firmar y enviar',send_note:'El briefing se envía a Crew Training de SAF International. Sin red se queda en este teléfono y se envía automáticamente más tarde.',
+ send_brief:'Firmar y enviar',send_note:'El briefing queda registrado en SAF International. Sin red se queda en este teléfono y se envía automáticamente más tarde.',
  why_sig_tst:'Firme antes de enviar.',next_here:'Briefing a otro TST en este teléfono',back_session:'Volver al código QR',
  sent_text2:'Gracias {p}. Su briefing está registrado, válido hasta el {d}. Puede cerrar esta página.',
  err_SESSION_CLOSED:'La sesión de briefing ha terminado. Pida un nuevo código QR al instructor.',err_SESSION_UNKNOWN:'Sesión desconocida.',err_ALREADY_SENT:'Ya se envió un briefing con este nombre durante esta sesión.',err_BAD_REF:'Formulario no válido.'}
@@ -3220,6 +3279,7 @@ const APP_URL = /^https?:$/.test(location.protocol) ? location.origin + location
 const briefUrl = id => APP_URL + '#brief=' + id;
 const fmtTime = d => new Date(d).toLocaleTimeString(lang === 'en' ? 'en-GB' : lang, { hour:'2-digit', minute:'2-digit' });
 
+/* Briefings TST : projet SMS / portail via smsRpc (02/12/2026). Seule la liste des formateurs vient du Crew Training. */
 async function ctRpc(fn, body){
   const r = await fetch(CT_URL + '/rest/v1/rpc/' + fn, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:CT_ANON, Authorization:'Bearer ' + CT_ANON }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => null);
@@ -3288,7 +3348,7 @@ $('t-open').onclick = async () => {
   if(!PAD_BRF.filled()){ w.textContent = T('why_sig_brf'); return; }
   $('t-open').disabled = true;
   try{
-    const r = await ctRpc('tst_session_open', { p: { briefer_person_id: b.id, briefer_signature_png: PAD_BRF.png(), mission_ref: $('t-mref').value.trim(), site: $('t-site').value.trim() } });
+    const r = await smsRpc('tst_session_open', { p: { briefer_person_id: b.id, briefer_name: b.name, briefer_signature_png: PAD_BRF.png(), mission_ref: $('t-mref').value.trim(), site: $('t-site').value.trim() } });
     LS.set(K.session, { id: r.id, key: r.admin_key, expires_at: r.expires_at, briefer: r.briefer, mission_ref: r.mission_ref, site: r.site });
     LS.set(K.mission, { mission_ref: $('t-mref').value.trim(), site: $('t-site').value.trim() });
     PAD_BRF.clear(); tstEnter();
@@ -3305,7 +3365,7 @@ async function pollSession(){
   clearTimeout(pollTimer);
   const s = currentSession(); if(!s || view !== 'tst') return;
   try{
-    const r = await ctRpc('tst_session_list', { p_id: s.id, p_key: s.key });
+    const r = await smsRpc('tst_session_list', { p_id: s.id, p_key: s.key });
     const it = (r && r.items) || [];
     $('t-rcount').textContent = it.length ? String(it.length) : '';
     $('t-rlist').innerHTML = it.length ? it.map(x => '<div class="qrow"><span>' + h(x.name) + ' <em>· ' + h(x.company) + '</em></span><em>' + h(x.covered + ' / ' + x.total) + ' · ' + h(fmtTime(x.at)) + '</em></div>').join('')
@@ -3321,7 +3381,7 @@ $('t-share').onclick = async () => {
 $('t-here').onclick = () => { const s = currentSession(); if(s) location.hash = 'brief=' + s.id; };
 $('t-close').onclick = async () => {
   const s = currentSession(); if(!s || !confirm(T('close_confirm'))) return;
-  try{ await ctRpc('tst_session_close', { p_id: s.id, p_key: s.key }); }catch(e){}
+  try{ await smsRpc('tst_session_close', { p_id: s.id, p_key: s.key }); }catch(e){}
   s.closed = true; LS.set(K.session, s); tstEnter();
 };
 
@@ -3334,7 +3394,7 @@ async function briefEnter(id){
   if(!/^[0-9a-f-]{36}$/i.test(id)){ return briefBad('bad_qr', 'bad_qr_text'); }
   renderBriefHead();
   try{
-    const r = await ctRpc('tst_session_info', { p_id: id });
+    const r = await smsRpc('tst_session_info', { p_id: id });
     if(!r || !r.ok) return briefBad('bad_qr', 'bad_qr_text');
     BRIEF.info = r;
     if(!r.open && $('b-done').classList.contains('hide')) return briefBad('closed_title', 'closed_text');
@@ -3407,7 +3467,7 @@ async function syncQueue(){
   for(const it of LS.get(K.queue, [])){
     if(it.err && !it.force) continue;
     try{
-      const r = await ctRpc('tst_briefing_submit', { p: it.p });
+      const r = await smsRpc('tst_briefing_submit', { p: it.p });
       const sent = LS.get(K.sent, []);
       sent.unshift({ ref: it.p.ref, name: it.p.tst_first_name + ' ' + it.p.tst_last_name.toUpperCase(), company: it.p.tst_company, on: it.extra.briefed_on, valid_until: r.valid_until });
       LS.set(K.sent, sent.slice(0, 40));
