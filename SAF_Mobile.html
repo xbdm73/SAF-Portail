@@ -270,7 +270,7 @@ input:focus,select:focus{border-color:var(--docs)}
     </div>
   </nav>
   <p class="orbit-hint" id="orbit-hint"></p>
-  <p class="foot"><span data-t="foot"></span> · v1.3</p>
+  <p class="foot"><span data-t="foot"></span> · v1.3.1</p>
 </main>
 
 <!-- ═════════ SAFETY REPORT ═════════ -->
@@ -3073,6 +3073,13 @@ function openSheet(d){
    Même origine et même projet Supabase (SMS) : la session ouverte ici vaut pour la carte.
    Sans session, la carte renverrait vers la connexion du portail : on montre donc d'abord
    le formulaire de connexion par code e-mail de SAF Mobile. Accès réel : RLS (admin, editor, reader). */
+/* La session est transmise à la carte dans l'adresse (#access_token…), lue par supabase-js au
+   chargement : la carte n'a plus à redemander l'e-mail, même si SAF Mobile n'est pas ouvert sur
+   l'adresse du portail ou si le téléphone isole le stockage de la page intégrée (iPhone). */
+function fleetHash(ss){
+  const now = Math.floor(Date.now() / 1000), exp = ss.expires_at || (now + 3600);
+  return '#' + new URLSearchParams({ access_token: ss.access_token, refresh_token: ss.refresh_token, expires_in: String(Math.max(60, exp - now)), expires_at: String(exp), token_type: 'bearer', type: 'magiclink' }).toString();
+}
 async function fleetEnter(){
   const fr = $('fleet-frame'), c = smsClient();
   $('d-fatal').textContent = '';
@@ -3081,7 +3088,8 @@ async function fleetEnter(){
   if(view !== 'fleet') return;
   if(!data || !data.session){ loginHere('fleet'); docsShow('login'); fr.classList.add('hide'); $('fleet-alt').classList.add('hide'); return; }
   docsShow(''); fr.classList.remove('hide'); $('fleet-alt').classList.remove('hide');
-  if(!fr.getAttribute('src')) fr.src = FLEET_URL;
+  if(!fr.getAttribute('src')) fr.src = FLEET_URL + fleetHash(data.session);
+  $('fleet-open').href = FLEET_URL + fleetHash(data.session);
 }
 
 /* connexion par code e-mail — même mécanisme que le portail */
