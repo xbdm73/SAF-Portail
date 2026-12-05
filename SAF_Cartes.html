@@ -69,7 +69,7 @@ ol{padding-left:20px;margin:6px 0 0}li{margin-bottom:4px}
 <section class="box">
 <h2>Mettre une carte en service</h2>
 <ol>
- <li>Sur GitHub, ouvre <b>xbdm73/SAF-Portail › cartes</b>, puis <b>Add file › Upload files</b> et dépose les .vcf (plusieurs à la fois si besoin), puis <b>Commit changes</b>.</li>
+ <li>Sur GitHub, ouvre <b>xbdm73/SAF-Portail › cartes</b>. Le plus simple sur iPad : <b>Copier le contenu de la fiche</b>, puis dans GitHub <b>Add file › Create new file</b>, nomme le fichier comme indiqué (ex. <i>thierry-bergeret.vcf</i>), colle et <b>Commit changes</b>. Sinon : <b>Add file › Upload files</b> avec les .vcf téléchargés.</li>
  <li>Attends une minute, puis ouvre le lien de la fiche dans Safari pour vérifier.</li>
  <li>Dans Pass2U sur le téléphone de la personne : <b>+ › Entrez le message barcode</b>, QR code, colle le lien de sa fiche ; modèle Générique, logo <i>SAF_International_logo_fond_sombre.png</i>, couleurs fond #1D1F22, premier plan #FFFFFF, étiquette #EF482E ; champ principal = nom, secondaire = fonction et mobile, auxiliaire = e-mail ; aucune date d'expiration.</li>
 </ol>
@@ -116,13 +116,14 @@ async function copy(b,t){try{await navigator.clipboard.writeText(t);const o=b.te
 function card(r,o,i){const s=slug(r.p,r.n),url=BASE+s+".vcf";
  return`<div class="res"><div class="qr">${qrSvg(url)}</div><div><b>${esc(r.p+" "+r.n)}</b><div class="small">${esc(r.t||"")}${r.m?" · "+esc(tel(r.m)):""}</div>
  <div class="url">${esc(url)}</div><div class="row" style="margin-top:6px">
- <button class="p" data-dl="${i}">Télécharger ${esc(s)}.vcf</button><button data-cp="${i}">Copier le lien pour Pass2U</button><button data-png="${i}">QR en image</button></div></div></div>`}
+ <button class="p" data-dl="${i}">Télécharger ${esc(s)}.vcf</button><button data-cv="${i}">Copier le contenu de la fiche</button><button data-cp="${i}">Copier le lien pour Pass2U</button><button data-png="${i}">QR en image</button></div></div></div>`}
 let LAST=[];
 function render(rows,out){const o=opts();LAST=rows.map(r=>({r,s:slug(r.p,r.n),v:vcard(r,o),url:BASE+slug(r.p,r.n)+".vcf"}));
  out.innerHTML=rows.map((r,i)=>card(r,o,i)).join("");}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.dl!=null){const x=LAST[b.dataset.dl];download(x.s+".vcf",x.v,"text/vcard")}
+ if(b.dataset.dl!=null){const x=LAST[b.dataset.dl];download(x.s+".vcf",x.v,"application/octet-stream")}
  if(b.dataset.cp!=null)copy(b,LAST[b.dataset.cp].url);
+ if(b.dataset.cv!=null)copy(b,LAST[b.dataset.cv].v);
  if(b.dataset.png!=null){const x=LAST[b.dataset.png];pngQR(x.url,x.s)}});
 function pngQR(url,s){const q=qrcode(0,"M");q.addData(url);q.make();const n=q.getModuleCount(),k=12,m=4,c=document.createElement("canvas");c.width=c.height=(n+2*m)*k;
  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#000";
