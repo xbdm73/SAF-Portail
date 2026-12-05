@@ -960,7 +960,13 @@ const SAF_SYSTEMS = [
     desc:{fr:'PV de prise en charge et de restitution envoyés depuis SAF Mobile : où est chaque appareil, matériel à bord, écarts entre sortie et retour, signatures et PDF.',
           en:'Handover and return reports sent from SAF Mobile: where each aircraft is, equipment on board, differences between handover and return, signatures and PDF.'},
     url:'SAF_PV.html',
-    roles:['admin','editor','reader'] }
+    roles:['admin','editor','reader'] },
+  { id:'cartes', color:'#ef482e', icon:'card',
+    name:{fr:'Cartes de visite', en:'Business cards'},
+    desc:{fr:'Création des cartes de visite Wallet du personnel : fiche contact .vcf avec logo SAF, lien et QR code pour Pass2U, une personne ou toute l\u2019équipe.',
+          en:'Staff Wallet business cards: .vcf contact file with the SAF logo, link and QR code for Pass2U, one person or the whole team.'},
+    url:'SAF_Cartes.html',
+    roles:['admin','editor'] }
 ];
 
 /* Projet Supabase du SMS : session lue en local, rôle lu dans user_roles */
@@ -977,6 +983,7 @@ const ICONS = {
   notes:'<path d="M9 4h6v3H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/>',
   pin:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
   handover:'<path d="M9 4h6v3H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2"/><path d="M14 10h4M14 14h3"/>',
   route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/>'
 };
 
