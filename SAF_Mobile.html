@@ -224,6 +224,14 @@ input:focus,select:focus{border-color:var(--docs)}
 .pv-head span:nth-child(2){width:28px;text-align:center}
 .pv-head span:nth-child(3){width:128px;text-align:center}
 .pv-bad input,.pv-bad select,.pv-bad .pv-seg,.pv-bad canvas{border-color:var(--err)!important}
+.pv-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.pv-photos:empty{display:none}
+.pv-ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#eef3f8}
+.pv-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-ph button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:30px;padding:0;cursor:pointer}
+.pv-phbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv-phbtns .btn{min-height:50px;font-size:15px;padding:8px 10px}
+.pv-phbtns input{display:none}
 .pv-warn{background:#fff2d6;border:1px solid #f0d08a;border-radius:12px;padding:12px 14px;margin:12px 0;color:var(--warn)}
 /* ── Attestation imprimable ── */
 #print{display:none}
@@ -237,6 +245,11 @@ input:focus,select:focus{border-color:var(--docs)}
   #print .sigs{display:grid;grid-template-columns:1fr 1fr;gap:12pt;margin-top:10pt}
   #print .sigs img{width:100%;height:90pt;object-fit:contain;border:1px solid #888}
   #print{padding-bottom:22pt}
+  #print .phs{page-break-before:always}
+  #print .phs h2{font-size:14pt;margin:0 0 6pt}
+  #print .phs figure{margin:0 0 10pt;page-break-inside:avoid}
+  #print .phs figcaption{font-size:9pt;color:#444;margin-bottom:3pt}
+  #print .phs img{display:block;max-width:100%;max-height:330pt;margin:0 auto;border:1px solid #bbb}
   #print .foot{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:8.5pt;color:#444;border-top:1px solid #bbb;padding-top:4pt;background:#fff}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -280,7 +293,7 @@ input:focus,select:focus{border-color:var(--docs)}
     </div>
   </nav>
   <p class="orbit-hint" id="orbit-hint"></p>
-  <p class="foot"><span data-t="foot"></span> · v1.7</p>
+  <p class="foot"><span data-t="foot"></span> · v1.9</p>
 </main>
 
 <!-- ═════════ SAFETY REPORT ═════════ -->
@@ -480,6 +493,15 @@ input:focus,select:focus{border-color:var(--docs)}
     <h2 data-p="obs"></h2>
     <div class="panel"><div class="f"><textarea id="p-obs" maxlength="4000"></textarea><p class="note" data-p="obs_hint"></p></div></div>
 
+    <h2><span data-p="photos"></span> <span class="note" style="font-weight:400;font-size:15px" data-p="optional"></span></h2>
+    <div class="panel"><div class="f">
+      <div class="pv-photos" id="p-photos"></div>
+      <div class="pv-phbtns">
+        <label class="btn" id="p-ph-cam-l"><input id="p-ph-cam" type="file" accept="image/*" capture="environment">📷 <span data-p="photo_take"></span></label>
+        <label class="btn" id="p-ph-gal-l"><input id="p-ph-gal" type="file" accept="image/*" multiple>🖼️ <span data-p="photo_pick"></span></label>
+      </div>
+      <p class="note" id="p-ph-note" data-p="photos_hint"></p></div></div>
+
     <h2 data-p="signatures"></h2>
     <div class="panel">
       <div class="f" id="pf-sig1"><label for="p-signer1" id="p-sig1-label"></label>
@@ -505,7 +527,9 @@ input:focus,select:focus{border-color:var(--docs)}
     <div class="pv-warn hide" id="p-damage"><span data-p="damage_text"></span>
       <button class="btn main" id="p-to-report" type="button" data-p="damage_btn" style="margin-top:10px;--c:var(--report)"></button></div>
     <div class="stack">
-      <button class="btn main" id="p-new" type="button" data-p="new"></button>
+      <button class="btn main" id="p-share" type="button" style="--c:var(--pv)">📤 <span id="p-share-t" data-p="share"></span></button>
+      <p class="note" id="p-share-note" style="margin:-4px 0 4px"></p>
+      <button class="btn wide" id="p-new" type="button" data-p="new"></button>
       <button class="btn wide" id="p-print" type="button" data-p="print"></button>
       <button class="btn wide" id="p-home" type="button" data-p="to_home"></button>
     </div>
@@ -3642,7 +3666,7 @@ fr:{tile_t:'Prise en charge appareil',tile_s:'PV de prise en charge ou de restit
  save:'Enregistrer le PV',save_note:'Sans réseau, le PV reste sur le téléphone et part tout seul dès que la connexion revient.',missing:'Complétez les champs en rouge.',
  sent_title:'PV enregistré',sent_text:'PV de {m} de {r} enregistré pour {t}.',queued_title:'PV en attente d’envoi',queued_text:'Pas de réseau : le PV est gardé sur ce téléphone et partira automatiquement.',rejected_title:'PV refusé',ref:'Référence : {r}',
  damage_text:'Un dégât majeur est noté dans ce PV. Faites aussi un Safety Report pour qu’il soit analysé.',damage_btn:'Faire un Safety Report',new:'Nouveau PV',print:'Imprimer / PDF',to_home:'Retour à l’accueil',queue:'PV en attente d’envoi',retry:'Réessayer l’envoi',queue_badge:'{n} en attente',
- mv_pickup:'prise en charge',mv_return:'restitution',pr_title:'PV de {m} hélicoptère',none:'Rien à signaler',yes:'Oui',
+ mv_pickup:'prise en charge',mv_return:'restitution',pr_pickup:'Prise en charge',share:'Partager le PDF',share_wait:'Préparation du PDF…',share_off:'PDF indisponible hors connexion : utilisez « Imprimer / PDF ».',share_dl:'PDF téléchargé.',share_again:'PDF prêt : touchez à nouveau « Partager le PDF ».',share_text:'{m} {r} – {d}',pr_return:'Restitution',photos:'Photos',photo_take:'Prendre une photo',photo_pick:'Galerie',photos_hint:'Jusqu’à 6 photos (dégâts, état de l’appareil…). Elles sont ajoutées à la fin du PDF.',photo_max:'6 photos au maximum.',photo_bad:'Cette photo n’a pas pu être lue.',photo_n:'Photo {i} / {n}',photo_del:'Retirer la photo',err_bad_photos:'Photos refusées (6 au maximum, format JPEG).',none:'Rien à signaler',yes:'Oui',
  err_bad_email:'Adresse e-mail du preneur invalide.',mail_wait:'Envoi du PV en PDF à {e}…',mail_ok:'PV envoyé en PDF à {e}.',mail_no:'PV enregistré, mais l’e-mail à {e} n’est pas parti : il pourra être renvoyé depuis le portail.',mail_later:'Le PV partira en PDF à {e} dès qu’il sera envoyé.',err_bad_date:'La date doit se situer dans les 7 derniers jours.',err_bad_reg:'Immatriculation inconnue.',err_bad_signature:'Signature illisible, recommencez.',err_generic:'Refusé par le serveur : {m}'},
 en:{tile_t:'Aircraft handover',tile_s:'Handover or return report, equipment inventory',title:'Aircraft handover / return report',lead:'Fill in beside the aircraft with the receiving party, then both parties sign.',
  taker:'Receiving party',email:'Receiving party e-mail',movement:'Movement',pickup:'Handover to {t}',the_taker:'the receiving party',return:'Return',reg:'Registration',choose:'— Select —',type:'Helicopter type',msn:'Serial number',date:'Date',time:'Time',order:'Work order no.',optional:'(optional)',
@@ -3650,7 +3674,7 @@ en:{tile_t:'Aircraft handover',tile_s:'Handover or return report, equipment inve
  save:'Save the report',save_note:'Without network the report stays on the phone and is sent automatically when the connection returns.',missing:'Complete the fields in red.',
  sent_title:'Report saved',sent_text:'{m} report for {r} saved for {t}.',queued_title:'Report waiting to be sent',queued_text:'No network: the report is kept on this phone and will be sent automatically.',rejected_title:'Report rejected',ref:'Reference: {r}',
  damage_text:'Major damage is recorded in this report. Please also file a Safety Report so it gets analysed.',damage_btn:'File a Safety Report',new:'New report',print:'Print / PDF',to_home:'Back to home',queue:'Reports waiting to be sent',retry:'Retry sending',queue_badge:'{n} waiting',
- mv_pickup:'Handover',mv_return:'Return',pr_title:'Helicopter {m} report',none:'Nothing to report',yes:'Yes',
+ mv_pickup:'Handover',mv_return:'Return',pr_pickup:'Handover',share:'Share the PDF',share_wait:'Preparing the PDF…',share_off:'PDF unavailable offline: use “Print / PDF”.',share_dl:'PDF downloaded.',share_again:'PDF ready: tap “Share the PDF” again.',share_text:'{m} {r} – {d}',pr_return:'Return',photos:'Photos',photo_take:'Take a photo',photo_pick:'Gallery',photos_hint:'Up to 6 photos (damage, aircraft condition…). They are added at the end of the PDF.',photo_max:'6 photos maximum.',photo_bad:'This photo could not be read.',photo_n:'Photo {i} / {n}',photo_del:'Remove photo',err_bad_photos:'Photos rejected (6 maximum, JPEG format).',none:'Nothing to report',yes:'Yes',
  err_bad_email:'Invalid receiving party e-mail address.',mail_wait:'Sending the report as PDF to {e}…',mail_ok:'Report sent as PDF to {e}.',mail_no:'Report saved, but the e-mail to {e} was not sent: it can be resent from the portal.',mail_later:'The report will be e-mailed as PDF to {e} once it is sent.',err_bad_date:'The date must be within the last 7 days.',err_bad_reg:'Unknown registration.',err_bad_signature:'Signature unreadable, please sign again.',err_generic:'Rejected by the server: {m}'},
 it:{tile_t:'Presa in carico aeromobile',tile_s:'Verbale di presa in carico o di restituzione, inventario',title:'Verbale di presa in carico / restituzione',lead:'Da compilare accanto all’aeromobile con il ricevente, poi firmano entrambe le parti.',
  taker:'Ricevente',email:'E-mail del ricevente',movement:'Movimento',pickup:'Presa in carico da {t}',the_taker:'il ricevente',return:'Restituzione',reg:'Immatricolazione',choose:'— Scegliere —',type:'Tipo di elicottero',msn:'N° di serie',date:'Data',time:'Ora',order:'N° ordine di esecuzione',optional:'(facoltativo)',
@@ -3658,7 +3682,7 @@ it:{tile_t:'Presa in carico aeromobile',tile_s:'Verbale di presa in carico o di 
  save:'Registra il verbale',save_note:'Senza rete il verbale resta sul telefono e parte da solo quando torna la connessione.',missing:'Completare i campi in rosso.',
  sent_title:'Verbale registrato',sent_text:'Verbale di {m} di {r} registrato per {t}.',queued_title:'Verbale in attesa di invio',queued_text:'Nessuna rete: il verbale resta su questo telefono e partirà automaticamente.',rejected_title:'Verbale rifiutato',ref:'Riferimento: {r}',
  damage_text:'In questo verbale è annotato un danno maggiore. Compilare anche un Safety Report perché venga analizzato.',damage_btn:'Compila un Safety Report',new:'Nuovo verbale',print:'Stampa / PDF',to_home:'Torna alla home',queue:'Verbali in attesa di invio',retry:'Riprova l’invio',queue_badge:'{n} in attesa',
- mv_pickup:'presa in carico',mv_return:'restituzione',pr_title:'Verbale di {m} elicottero',none:'Nulla da segnalare',yes:'Sì',
+ mv_pickup:'presa in carico',mv_return:'restituzione',pr_pickup:'Presa in carico',share:'Condividi il PDF',share_wait:'Preparazione del PDF…',share_off:'PDF non disponibile offline: usare « Stampa / PDF ».',share_dl:'PDF scaricato.',share_again:'PDF pronto: toccare di nuovo « Condividi il PDF ».',share_text:'{m} {r} – {d}',pr_return:'Restituzione',photos:'Foto',photo_take:'Scatta una foto',photo_pick:'Galleria',photos_hint:'Fino a 6 foto (danni, stato dell’aeromobile…). Vengono aggiunte alla fine del PDF.',photo_max:'Massimo 6 foto.',photo_bad:'Impossibile leggere questa foto.',photo_n:'Foto {i} / {n}',photo_del:'Rimuovi la foto',err_bad_photos:'Foto rifiutate (massimo 6, formato JPEG).',none:'Nulla da segnalare',yes:'Sì',
  err_bad_email:'Indirizzo e-mail del ricevente non valido.',mail_wait:'Invio del verbale in PDF a {e}…',mail_ok:'Verbale inviato in PDF a {e}.',mail_no:'Verbale registrato, ma l’e-mail a {e} non è partita: potrà essere reinviata dal portale.',mail_later:'Il verbale sarà inviato in PDF a {e} appena trasmesso.',err_bad_date:'La data deve essere negli ultimi 7 giorni.',err_bad_reg:'Immatricolazione sconosciuta.',err_bad_signature:'Firma illeggibile, rifirmare.',err_generic:'Rifiutato dal server: {m}'},
 es:{tile_t:'Entrega de aeronave',tile_s:'Acta de entrega o de devolución, inventario del material',title:'Acta de entrega / devolución',lead:'Rellenar junto a la aeronave con el receptor y firmar ambas partes.',
  taker:'Receptor',email:'E-mail del receptor',movement:'Movimiento',pickup:'Entrega a {t}',the_taker:'el receptor',return:'Devolución',reg:'Matrícula',choose:'— Elegir —',type:'Tipo de helicóptero',msn:'N° de serie',date:'Fecha',time:'Hora',order:'N° de orden de ejecución',optional:'(opcional)',
@@ -3666,7 +3690,7 @@ es:{tile_t:'Entrega de aeronave',tile_s:'Acta de entrega o de devolución, inven
  save:'Guardar el acta',save_note:'Sin red, el acta se queda en el teléfono y se envía sola al volver la conexión.',missing:'Complete los campos en rojo.',
  sent_title:'Acta guardada',sent_text:'Acta de {m} de {r} guardada para {t}.',queued_title:'Acta pendiente de envío',queued_text:'Sin red: el acta se guarda en este teléfono y se enviará automáticamente.',rejected_title:'Acta rechazada',ref:'Referencia: {r}',
  damage_text:'Esta acta registra un daño mayor. Haga también un Safety Report para que se analice.',damage_btn:'Hacer un Safety Report',new:'Nueva acta',print:'Imprimir / PDF',to_home:'Volver al inicio',queue:'Actas pendientes de envío',retry:'Reintentar el envío',queue_badge:'{n} pendientes',
- mv_pickup:'entrega',mv_return:'devolución',pr_title:'Acta de {m} helicóptero',none:'Nada que señalar',yes:'Sí',
+ mv_pickup:'entrega',mv_return:'devolución',pr_pickup:'Entrega',share:'Compartir el PDF',share_wait:'Preparando el PDF…',share_off:'PDF no disponible sin conexión: use « Imprimir / PDF ».',share_dl:'PDF descargado.',share_again:'PDF listo: toque de nuevo « Compartir el PDF ».',share_text:'{m} {r} – {d}',pr_return:'Devolución',photos:'Fotos',photo_take:'Hacer una foto',photo_pick:'Galería',photos_hint:'Hasta 6 fotos (daños, estado de la aeronave…). Se añaden al final del PDF.',photo_max:'6 fotos como máximo.',photo_bad:'No se pudo leer esta foto.',photo_n:'Foto {i} / {n}',photo_del:'Quitar la foto',err_bad_photos:'Fotos rechazadas (máximo 6, formato JPEG).',none:'Nada que señalar',yes:'Sí',
  err_bad_email:'Dirección de e-mail del receptor no válida.',mail_wait:'Enviando el acta en PDF a {e}…',mail_ok:'Acta enviada en PDF a {e}.',mail_no:'Acta guardada, pero el e-mail a {e} no se envió: podrá reenviarse desde el portal.',mail_later:'El acta se enviará en PDF a {e} en cuanto se transmita.',err_bad_date:'La fecha debe estar dentro de los últimos 7 días.',err_bad_reg:'Matrícula desconocida.',err_bad_signature:'Firma ilegible, firme de nuevo.',err_generic:'Rechazado por el servidor: {m}'}
 };
 const TP = (k, vars) => { let s = ((I18N_PV[lang] || {})[k] != null ? I18N_PV[lang][k] : I18N_PV.fr[k]) || k; if(vars) for(const v in vars) s = s.split('{' + v + '}').join(vars[v]); return s; };
@@ -3681,7 +3705,7 @@ async function pvMail(ref){
     const j = await r.json().catch(() => ({})); return !!j.sent; }
   catch(e){ return false; }
 }
-const PV = { mvt:null, last:null };
+const PV = { mvt:null, last:null, photos:[] };
 const PAD_PV1 = Pad('p-sig1'), PAD_PV2 = Pad('p-sig2');
 document.querySelectorAll('[data-pvclear]').forEach(b => b.addEventListener('click', () => (b.dataset.pvclear === '1' ? PAD_PV1 : PAD_PV2).clear()));
 window.addEventListener('resize', () => { if(view === 'pv'){ PAD_PV1.resize(); PAD_PV2.resize(); } });
@@ -3721,7 +3745,7 @@ function pvApply(){
   $('p-signer1').placeholder = TP('signer'); $('p-signer2').placeholder = TP('signer');
   const sel = $('p-reg'), cur = sel.value;
   sel.innerHTML = '<option value="">' + h(TP('choose')) + '</option>' + PV_FLEET.map(a => '<option>' + a.reg + '</option>').join(''); sel.value = cur;
-  pvDrawItems(); pvRenderQueue();
+  pvDrawItems(); pvRenderQueue(); pvPhotoDraw();
   if(!$('p-done').classList.contains('hide') && PV.last) pvShowDone(PV.last.state, PV.last.item, PV.last.err);
 }
 function pvSetMvt(m){ PV.mvt = m; document.querySelectorAll('[data-mvt]').forEach(b => b.classList.toggle('on', b.dataset.mvt === m)); $('pf-mvt').classList.remove('pv-bad'); }
@@ -3735,14 +3759,50 @@ $('p-email').addEventListener('input', () => $('pf-email').classList.remove('pv-
 $('p-reg').addEventListener('change', () => { const a = PV_FLEET.find(x => x.reg === $('p-reg').value); $('p-type').value = a ? a.type : ''; $('p-msn').value = a ? a.msn : ''; $('pf-reg').classList.remove('pv-bad'); });
 ['p-email','p-date','p-time','p-signer1','p-signer2'].forEach(id => $(id).addEventListener('input', () => $(id).closest('.f').classList.remove('pv-bad')));
 function pvNow(){ const d = new Date(); $('p-date').value = today(); $('p-time').value = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+/* Photos prises au téléphone (08/12/2026) : réduites à 1600 px en JPEG avant envoi, 6 au maximum, jointes au PDF */
+const PV_PH_MAX = 6, PV_PH_DIM = 1600, PV_PH_LIM = 650000;
+function pvPhotoDraw(){
+  $('p-photos').innerHTML = PV.photos.map((src, i) => '<div class="pv-ph"><img src="' + src + '" alt="' + h(TP('photo_n', { i: i + 1, n: PV.photos.length })) + '"><button type="button" data-phdel="' + i + '" aria-label="' + h(TP('photo_del')) + '">×</button></div>').join('');
+  $('p-photos').querySelectorAll('[data-phdel]').forEach(b => b.addEventListener('click', () => { PV.photos.splice(+b.dataset.phdel, 1); pvPhotoDraw(); }));
+  const full = PV.photos.length >= PV_PH_MAX;
+  ['p-ph-cam','p-ph-gal'].forEach(id => { $(id).disabled = full; $(id + '-l').style.opacity = full ? .45 : 1; });
+  $('p-ph-note').textContent = TP(full ? 'photo_max' : 'photos_hint');
+}
+function pvPhotoShrink(file){
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, PV_PH_DIM / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      let q = .72, d = c.toDataURL('image/jpeg', q);
+      while(d.length > PV_PH_LIM && q > .35){ q -= .08; d = c.toDataURL('image/jpeg', q); }
+      if(d.length > PV_PH_LIM){ const c2 = document.createElement('canvas'); c2.width = Math.round(c.width * .7); c2.height = Math.round(c.height * .7); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); d = c2.toDataURL('image/jpeg', .6); }
+      d.startsWith('data:image/jpeg') && d.length <= PV_PH_LIM ? ok(d) : ko(new Error('photo'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('photo')); };
+    img.src = url;
+  });
+}
+async function pvPhotoAdd(input){
+  const files = [...(input.files || [])]; input.value = '';
+  for(const f of files){
+    if(PV.photos.length >= PV_PH_MAX){ $('p-ph-note').textContent = TP('photo_max'); break; }
+    try{ PV.photos.push(await pvPhotoShrink(f)); pvPhotoDraw(); }
+    catch(e){ $('p-ph-note').textContent = TP('photo_bad'); }
+  }
+}
+['p-ph-cam','p-ph-gal'].forEach(id => $(id).addEventListener('change', e => pvPhotoAdd(e.target)));
+
 function pvReset(){
   $('p-taker').value = ''; $('p-email').value = ''; $('p-reg').value = ''; $('p-type').value = ''; $('p-msn').value = ''; $('p-order').value = ''; $('p-fuel').value = ''; pvFuelKg(); $('p-obs').value = ''; $('p-signer1').value = '';
-  $('p-signer2').value = LS.get(K_PV.signer, '') || ''; pvSetMvt(null); pvNow(); PAD_PV1.clear(); PAD_PV2.clear();
+  $('p-signer2').value = LS.get(K_PV.signer, '') || ''; pvSetMvt(null); pvNow(); PAD_PV1.clear(); PAD_PV2.clear(); PV.photos = []; pvPhotoDraw();
   document.querySelectorAll('#p-items .pv-row').forEach(r => { r.querySelector('input[type=checkbox]').checked = false; r.querySelector('.pv-step input').value = ''; r.classList.remove('on'); });
   document.querySelectorAll('#v-pv .pv-bad').forEach(x => x.classList.remove('pv-bad')); $('p-why').textContent = '';
   $('p-form').classList.remove('hide'); $('p-done').classList.add('hide'); pvApply();
 }
-function pvEnter(){ requestAnimationFrame(() => { PAD_PV1.resize(); PAD_PV2.resize(); }); pvRenderQueue(); }
+function pvEnter(){ requestAnimationFrame(() => { PAD_PV1.resize(); PAD_PV2.resize(); }); pvRenderQueue(); pvLoadLib().catch(() => {}); }
 
 $('p-save').addEventListener('click', async () => {
   const bad = [];
@@ -3766,7 +3826,7 @@ $('p-save').addEventListener('click', async () => {
     return { id: it.id, label: pvLabel(it, 0), present: r.querySelector('input[type=checkbox]').checked, n: parseInt(r.querySelector('.pv-step input').value) || 0 }; });
   const p = { ref: 'PV-' + a.reg.replace('-','') + '-' + stamp + '-' + rnd, movement: PV.mvt, taker: $('p-taker').value.trim(), taker_email: $('p-email').value.trim().toLowerCase(), reg: a.reg, aircraft_type: a.type, msn: a.msn,
     event_date: $('p-date').value, event_time: $('p-time').value, order_no: $('p-order').value.trim(), equipment, fuel_liters: parseInt($('p-fuel').value, 10), observations: $('p-obs').value.trim(),
-    taker_signer: $('p-signer1').value.trim(), taker_signature_png: PAD_PV1.png(), saf_signer: $('p-signer2').value.trim(), saf_signature_png: PAD_PV2.png(), lang };
+    taker_signer: $('p-signer1').value.trim(), taker_signature_png: PAD_PV1.png(), saf_signer: $('p-signer2').value.trim(), saf_signature_png: PAD_PV2.png(), photos: PV.photos.slice(), lang };
   LS.set(K_PV.signer, p.saf_signer);
   $('p-save').disabled = true;
   try{ await smsRpc('fleet_handover_submit', { p }); pvShowDone('sent', p);
@@ -3789,6 +3849,7 @@ function pvShowDone(state, item, err){
   $('p-done-mail').textContent = item.taker_email ? (state === 'queued' ? TP('mail_later', { e: item.taker_email }) : '') : '';
   $('p-damage').classList.toggle('hide', !item.observations);
   pvBuildPrint(item); window.scrollTo(0, 0);
+  $('p-share-note').textContent = ''; $('p-share').classList.toggle('hide', state === 'err'); if(state !== 'err') pvPrepPdf(item).catch(() => {});
 }
 $('p-new').onclick = () => { PV.last = null; pvReset(); window.scrollTo(0, 0); requestAnimationFrame(() => { PAD_PV1.resize(); PAD_PV2.resize(); }); };
 $('p-print').onclick = () => { if(PV.last) pvBuildPrint(PV.last.item); window.print(); };
@@ -3800,7 +3861,7 @@ function pvBuildPrint(it){
   const rows = it.equipment.map(e => { const def = PV_ITEMS.find(x => x.id === e.id); const lb = def ? pvLabel(def, j) : e.label;
     return '<tr><td>' + h(lb) + '</td><td style="text-align:center">' + (e.present ? '✓' : '—') + '</td><td style="text-align:center">' + (e.n || '') + '</td></tr>'; }).join('');
   $('print').innerHTML = '<img src="' + document.querySelector('#band img').src + '" alt="" style="height:44pt;float:right">'
-    + '<h1>' + h(TP('pr_title', { m })) + '</h1><p>' + h(TP('ref', { r: it.ref })) + '</p>'
+    + '<h1>' + h(TP(it.movement === 'pickup' ? 'pr_pickup' : 'pr_return')) + '</h1><p>' + h(TP('ref', { r: it.ref })) + '</p>'
     + '<table><tr><th>' + h(TP('taker')) + '</th><td>' + h(it.taker) + '</td><th>' + h(TP('email')) + '</th><td>' + h(it.taker_email || '—') + '</td></tr>'
     + '<tr><th>' + h(TP('movement')) + '</th><td>' + h(it.movement === 'pickup' ? TP('pickup', { t: it.taker }) : TP('return')) + '</td><th>' + h(TP('order')) + '</th><td>' + h(it.order_no || '—') + '</td></tr>'
     + '<tr><th>' + h(TP('reg')) + '</th><td>' + h(it.reg) + '</td><th>' + h(TP('msn')) + '</th><td>' + h(it.msn) + '</td></tr>'
@@ -3810,8 +3871,117 @@ function pvBuildPrint(it){
     + '<table><tr><th>' + h(TP('obs')) + '</th></tr><tr><td style="white-space:pre-wrap">' + h(it.observations || TP('none')) + '</td></tr></table>'
     + '<div class="sigs"><div>' + h(TP('sig_taker', { t: it.taker })) + '<br>' + h(it.taker_signer) + '<img src="' + it.taker_signature_png + '" alt=""></div>'
     + '<div>SAF International<br>' + h(it.saf_signer) + '<img src="' + it.saf_signature_png + '" alt=""></div></div>'
+    + pvPrintPhotos(it.photos)
     + '<div class="foot">SAF INTERNATIONAL - Chemin Lambien 12 - 1950 Sion - Switzerland</div>';
 }
+function pvPrintPhotos(ph){
+  if(!ph || !ph.length) return '';
+  return '<div class="phs"><h2>' + h(TP('photos')) + '</h2>' + ph.map((src, i) => '<figure><figcaption>' + h(TP('photo_n', { i: i + 1, n: ph.length })) + '</figcaption><img src="' + src + '" alt=""></figure>').join('') + '</div>';
+}
+
+
+/* ── PDF du PV fabriqué sur le téléphone (08/12/2026), même mise en page que le PDF envoyé par e-mail
+   (fonction fleet-handover-mail). pdf-lib est chargé à l'ouverture du module pour être prêt même si le réseau tombe ensuite. ── */
+const PV_PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+let pvLibP = null;
+function pvLoadLib(){
+  if(window.PDFLib) return Promise.resolve(window.PDFLib);
+  if(!pvLibP) pvLibP = new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = PV_PDFLIB; sc.onload = () => ok(window.PDFLib); sc.onerror = () => { pvLibP = null; sc.remove(); ko(new Error('pdflib')); }; document.head.appendChild(sc); });
+  return pvLibP;
+}
+const PV_PDF_T = {
+  fr:{ taker:'Preneur', email:'E-mail du preneur', mvt:'Mouvement', reg:'Immatriculation', type:'Type', msn:'N° de série', date:'Date et heure', order:'N° de commande d’exécution', eq:'Matériel à bord', present:'Présent', qty:'Nombre', fuel:'Carburant', liters:'litres', obs:'Observations (dégât majeur constaté)', none:'Rien à signaler', yes:'Oui', ref:'Référence', photos:'Photos', photo:'Photo {i} / {n}' },
+  en:{ taker:'Receiving party', email:'Receiving party e-mail', mvt:'Movement', reg:'Registration', type:'Type', msn:'Serial number', date:'Date and time', order:'Work order no.', eq:'Equipment on board', present:'Present', qty:'Qty', fuel:'Fuel', liters:'litres', obs:'Remarks (major damage found)', none:'Nothing to report', yes:'Yes', ref:'Reference', photos:'Photos', photo:'Photo {i} / {n}' },
+  it:{ taker:'Ricevente', email:'E-mail del ricevente', mvt:'Movimento', reg:'Immatricolazione', type:'Tipo', msn:'N° di serie', date:'Data e ora', order:'N° ordine di esecuzione', eq:'Materiale a bordo', present:'Presente', qty:'Numero', fuel:'Carburante', liters:'litri', obs:'Osservazioni (danno maggiore constatato)', none:'Nulla da segnalare', yes:'Sì', ref:'Riferimento', photos:'Foto', photo:'Foto {i} / {n}' },
+  es:{ taker:'Receptor', email:'E-mail del receptor', mvt:'Movimiento', reg:'Matrícula', type:'Tipo', msn:'N° de serie', date:'Fecha y hora', order:'N° de orden de ejecución', eq:'Material a bordo', present:'Presente', qty:'Cantidad', fuel:'Combustible', liters:'litros', obs:'Observaciones (daño mayor constatado)', none:'Nada que señalar', yes:'Sí', ref:'Referencia', photos:'Fotos', photo:'Foto {i} / {n}' }
+};
+const PV_WIN = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+const pvSafe = s => String(s == null ? '' : s).replace(/\t/g, ' ').replace(/\r/g, '').replace(/[✓✔]/g, 'x').split('').map(c => { const n = c.charCodeAt(0);
+  return c === '\n' || (n >= 0x20 && n < 0x7f) || (n >= 0xa0 && n <= 0xff) || PV_WIN.includes(c) ? c : '?'; }).join('');
+const pvB64 = d => { const b = atob(String(d).split(',')[1] || ''), u = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+async function pvBuildPdf(x){
+  const { PDFDocument, StandardFonts, rgb } = await pvLoadLib();
+  const L = PV_PDF_T[x.lang] ? x.lang : 'fr', t = (k, v) => { let s = PV_PDF_T[L][k]; for(const z in (v || {})) s = s.split('{' + z + '}').join(v[z]); return s; };
+  const m = I18N_PV[L][x.movement === 'pickup' ? 'pr_pickup' : 'pr_return'];
+  const doc = await PDFDocument.create(); doc.setTitle(pvSafe(m + ' — ' + x.ref)); doc.setAuthor('SAF Hélicoptères');
+  const F = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
+  const ink = rgb(0.1, 0.12, 0.16), grey = rgb(0.42, 0.45, 0.5), line = rgb(0.8, 0.82, 0.85), head = rgb(0.93, 0.94, 0.96);
+  const W = 595, H = 842, M = 40; let page = doc.addPage([W, H]), y = H - 50;
+  const need = hh => { if(y - hh < 60){ page = doc.addPage([W, H]); y = H - 50; } };
+  const wrap = (text, font, size, width) => { const out = [];
+    for(const para of pvSafe(text).split('\n')){ let cur = '';
+      for(const w of para.split(/ +/)){ const tt = cur ? cur + ' ' + w : w;
+        if(font.widthOfTextAtSize(tt, size) <= width) cur = tt;
+        else { if(cur) out.push(cur); cur = w; while(cur.length > 1 && font.widthOfTextAtSize(cur, size) > width){ let k = cur.length - 1; while(k > 1 && font.widthOfTextAtSize(cur.slice(0, k), size) > width) k--; out.push(cur.slice(0, k)); cur = cur.slice(k); } } }
+      out.push(cur); }
+    return out; };
+  const text = (s, xx, yy, size = 10, font = F, color = ink) => page.drawText(pvSafe(s), { x: xx, y: yy, size, font, color });
+  text(m, M, y, 18, B); y -= 18;
+  text('SAF Hélicoptères · ' + t('ref') + ' ' + x.ref, M, y, 10, F, grey); y -= 14;
+  page.drawLine({ start:{ x:M, y }, end:{ x:W - M, y }, thickness:1, color:line }); y -= 18;
+  const rows = [[t('taker'), x.taker], [t('email'), x.taker_email || '—'], [t('mvt'), m], [t('reg'), x.reg], [t('type'), x.aircraft_type], [t('msn'), x.msn],
+    [t('date'), x.event_date.split('-').reverse().join('/') + ' · ' + String(x.event_time).slice(0, 5)], [t('order'), x.order_no || '—']];
+  for(const [k, v] of rows){ const ls = wrap(v, F, 10, W - M - 190); need(ls.length * 13 + 4); text(k, M, y, 10, B); ls.forEach((l, i) => text(l, 190, y - i * 13)); y -= ls.length * 13 + 4; }
+  y -= 10; const cP = W - M - 130, cN = W - M - 55; need(40);
+  page.drawRectangle({ x:M, y:y - 5, width:W - 2 * M, height:18, color:head });
+  text(t('eq'), M + 6, y, 10, B); text(t('present'), cP, y, 10, B); text(t('qty'), cN, y, 10, B); y -= 19;
+  for(const e of (x.equipment || [])){ const ls = wrap(String(e.label || ''), F, 9.5, cP - M - 16), hh = ls.length * 12 + 5; need(hh);
+    ls.forEach((l, i) => text(l, M + 6, y - i * 12, 9.5));
+    text(e.present ? t('yes') : '—', cP + 8, y, 9.5, e.present ? B : F, e.present ? ink : grey);
+    if(Number(e.n)) text(String(Number(e.n)), cN + 12, y, 9.5);
+    y -= hh; page.drawLine({ start:{ x:M, y:y + 8 }, end:{ x:W - M, y:y + 8 }, thickness:0.5, color:line }); }
+  y -= 10; need(24); text(t('fuel'), M, y, 10, B);
+  text(x.fuel_liters == null || isNaN(x.fuel_liters) ? '—' : x.fuel_liters + ' ' + t('liters') + ' (~ ' + pvKg(x.fuel_liters) + ' kg)', 190, y, 10); y -= 24;
+  const obs = wrap(x.observations || t('none'), F, 10, W - 2 * M); need(20 + obs.length * 13);
+  text(t('obs'), M, y, 10, B); y -= 15;
+  for(const l of obs){ need(13); text(l, M, y, 10, F, x.observations ? rgb(0.7, 0.14, 0.1) : ink); y -= 13; }
+  y -= 16; need(140); const bw = (W - 2 * M - 20) / 2;
+  const sigs = [[t('taker') + ' : ' + x.taker, x.taker_signer, x.taker_signature_png], ['SAF Hélicoptères', x.saf_signer, x.saf_signature_png]];
+  for(let i = 0; i < 2; i++){ const xx = M + i * (bw + 20), [ti, nom, png] = sigs[i];
+    text(wrap(ti, B, 10, bw)[0], xx, y, 10, B); text(wrap(nom, F, 10, bw)[0], xx, y - 13, 10);
+    page.drawRectangle({ x:xx, y:y - 110, width:bw, height:90, borderColor:line, borderWidth:1 });
+    try{ const img = await doc.embedPng(pvB64(png)), k = Math.min((bw - 10) / img.width, 80 / img.height);
+      page.drawImage(img, { x:xx + (bw - img.width * k) / 2, y:y - 105 + (80 - img.height * k) / 2, width:img.width * k, height:img.height * k }); }catch(e){} }
+  const ph = (x.photos || []).filter(p => typeof p === 'string' && p.startsWith('data:image/jpeg;base64,')), boxH = 315;
+  for(let i = 0; i < ph.length; i++){
+    if(i % 2 === 0){ page = doc.addPage([W, H]); y = H - 50; if(i === 0){ text(t('photos'), M, y, 14, B); y -= 14; text(m + ' · ' + x.reg + ' · ' + x.ref, M, y, 9, F, grey); y -= 16; } }
+    text(t('photo', { i: i + 1, n: ph.length }), M, y, 9.5, B, grey); y -= 6;
+    try{ const img = await doc.embedJpg(pvB64(ph[i])), k = Math.min((W - 2 * M) / img.width, boxH / img.height), w = img.width * k, hh = img.height * k;
+      page.drawImage(img, { x:M + (W - 2 * M - w) / 2, y:y - hh, width:w, height:hh });
+      page.drawRectangle({ x:M + (W - 2 * M - w) / 2, y:y - hh, width:w, height:hh, borderColor:line, borderWidth:0.5 }); }catch(e){}
+    y -= boxH + 22; }
+  const pages = doc.getPages(), FOOT = 'SAF INTERNATIONAL - Chemin Lambien 12 - 1950 Sion - Switzerland';
+  pages.forEach((p, i) => { const r = pvSafe(x.ref + ' — ' + (i + 1) + '/' + pages.length);
+    p.drawLine({ start:{ x:M, y:40 }, end:{ x:W - M, y:40 }, thickness:0.5, color:line });
+    p.drawText(FOOT, { x:(W - F.widthOfTextAtSize(FOOT, 8.5)) / 2, y:28, size:8.5, font:F, color:grey });
+    p.drawText(r, { x:W - M - F.widthOfTextAtSize(r, 7), y:16, size:7, font:F, color:grey }); });
+  return await doc.save();
+}
+/* le PDF est préparé dès l'affichage de l'écran final : sur iPhone, le partage doit partir tout de suite après le toucher */
+const PVS = { ref:null, file:null, busy:null };
+function pvPdfName(x){ return (x.movement === 'pickup' ? 'Prise_en_charge' : 'Restitution') + '_' + x.reg + '_' + x.event_date.split('-').reverse().join('.') + '.pdf'; }
+function pvPrepPdf(x){
+  if(PVS.ref === x.ref && (PVS.file || PVS.busy)) return PVS.busy || Promise.resolve(PVS.file);
+  PVS.ref = x.ref; PVS.file = null;
+  PVS.busy = pvBuildPdf(x).then(bytes => { if(PVS.ref === x.ref) PVS.file = new File([bytes], pvPdfName(x), { type:'application/pdf' }); return PVS.file; })
+    .catch(e => { if(PVS.ref === x.ref) PVS.ref = null; throw e; }).finally(() => { PVS.busy = null; });
+  return PVS.busy;
+}
+$('p-share').addEventListener('click', async () => {
+  if(!PV.last) return; const x = PV.last.item, note = $('p-share-note');
+  let f = PVS.ref === x.ref ? PVS.file : null;
+  if(!f){ note.textContent = TP('share_wait'); $('p-share').disabled = true;
+    try{ f = await pvPrepPdf(x); }catch(e){ note.textContent = TP('share_off'); return; } finally{ $('p-share').disabled = false; }
+    note.textContent = ''; }
+  const m = TP(x.movement === 'pickup' ? 'pr_pickup' : 'pr_return'), d = x.event_date.split('-').reverse().join('.');
+  if(navigator.canShare && navigator.canShare({ files:[f] })){
+    try{ await navigator.share({ files:[f], title:f.name, text:TP('share_text', { m, r:x.reg, d }) }); note.textContent = ''; }
+    catch(e){ if(e && e.name === 'NotAllowedError') note.textContent = TP('share_again'); }
+  } else {
+    const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 30000); note.textContent = TP('share_dl');
+  }
+});
 
 /* file d'attente hors ligne */
 let pvSyncing = false;

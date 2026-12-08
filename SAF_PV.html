@@ -77,6 +77,9 @@ table.eq td.c,table.eq th.c{text-align:center;width:90px}
 .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 @media (max-width:560px){.sigs{grid-template-columns:1fr} header .who{display:none}}
 #print{display:none}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.phs a{display:block;aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:1px solid #d5dde6}
+.phs img{width:100%;height:100%;object-fit:cover;display:block}
 @media print{
   body{background:#fff;color:#000}
   header,main,.sheet{display:none!important}
@@ -87,6 +90,11 @@ table.eq td.c,table.eq th.c{text-align:center;width:90px}
   #print .sigs{display:grid;grid-template-columns:1fr 1fr;gap:12pt}
   #print .sigs img{width:100%;height:85pt;object-fit:contain;border:1px solid #888}
   #print{padding-bottom:22pt}
+  #print .phs{display:block;page-break-before:always}
+  #print .phs h2{font-size:14pt;margin:0 0 6pt}
+  #print .phs figure{margin:0 0 10pt;page-break-inside:avoid}
+  #print .phs figcaption{font-size:9pt;color:#444;margin-bottom:3pt}
+  #print .phs img{display:block;max-width:100%;max-height:330pt;margin:0 auto;border:1px solid #bbb}
   #print .foot{position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:8.5pt;color:#444;border-top:1px solid #bbb;padding-top:4pt;background:#fff}
 }
 </style>
@@ -232,8 +240,8 @@ function compare(x, prev){
 async function openPv(id){
   const x = ALL.find(y => y.id === id); if(!x) return;
   const box = $('sheet-box');
-  box.innerHTML = '<p class="muted">Chargement des signatures…</p>'; $('sheet').classList.remove('hide');
-  const { data } = await sb.from('fleet_handovers').select('taker_signature_png,saf_signature_png').eq('id', id).single();
+  box.innerHTML = '<p class="muted">Chargement des signatures et des photos…</p>'; $('sheet').classList.remove('hide');
+  const { data } = await sb.from('fleet_handovers').select('taker_signature_png,saf_signature_png,photos').eq('id', id).single();
   const sig = data || {};
   const eqRows = (x.equipment || []).map(e => '<tr><td>' + h(e.label) + '</td><td class="c">' + (e.present ? '✓' : '—') + '</td><td class="c">' + (e.n || '') + '</td></tr>').join('');
   box.innerHTML = '<button class="btn x" type="button" id="s-close" aria-label="Fermer">✕</button>'
@@ -247,9 +255,13 @@ async function openPv(id){
     + '<h4 style="margin:16px 0 6px">Observations (dégât majeur constaté)</h4><div class="obs' + (x.major_damage ? ' dmg' : '') + '">' + h(x.observations || 'Rien à signaler') + '</div>'
     + '<div class="sigs"><div><b>Preneur : ' + h(x.taker) + '</b><br>' + h(x.taker_signer) + (sig.taker_signature_png ? '<img src="' + sig.taker_signature_png + '" alt="Signature du preneur">' : '') + '</div>'
     + '<div><b>SAF International</b><br>' + h(x.saf_signer) + (sig.saf_signature_png ? '<img src="' + sig.saf_signature_png + '" alt="Signature SAF">' : '') + '</div></div>'
+    + (sig.photos && sig.photos.length ? '<h4 style="margin:16px 0 4px">Photos (' + sig.photos.length + ')</h4><div class="phs">' + sig.photos.map((src, i) => '<a href="#" data-ph="' + i + '" title="Ouvrir la photo ' + (i + 1) + '"><img src="' + src + '" alt="Photo ' + (i + 1) + '"></a>').join('') + '</div>' : '')
     + '<div id="s-del-box"></div>'
     + '<div class="acts">' + (x.taker_email ? '<button class="btn" type="button" id="s-resend">' + (x.mail_sent_at ? 'Renvoyer l’e-mail' : 'Envoyer l’e-mail') + '</button>' : '') + (CAN_DEL ? '<button class="btn danger" type="button" id="s-del">Supprimer ce PV</button>' : '') + '<button class="btn" type="button" id="s-close2">Fermer</button><button class="btn main" type="button" id="s-print">Imprimer / PDF</button></div>';
   $('s-close').onclick = $('s-close2').onclick = closePv;
+  box.querySelectorAll('[data-ph]').forEach(a => a.addEventListener('click', e => { e.preventDefault();
+    const w = window.open(''); if(w){ w.document.title = x.ref + ' — photo ' + (+a.dataset.ph + 1); w.document.body.style.margin = '0'; w.document.body.style.background = '#111';
+      const im = w.document.createElement('img'); im.src = sig.photos[+a.dataset.ph]; im.style.cssText = 'max-width:100%;max-height:100vh;display:block;margin:auto'; w.document.body.appendChild(im); } }));
   $('s-print').onclick = async () => {
     buildPrint(x, sig, eqRows);
     /* attendre que le logo et les signatures soient décodés, sinon le logo manque à l’impression */
@@ -306,7 +318,7 @@ $('sheet').addEventListener('click', e => { if(e.target.id === 'sheet') closePv(
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closePv(); });
 function buildPrint(x, sig, eqRows){
   $('print').innerHTML = '<img src="' + LOGO_L + '" alt="" style="height:42pt;float:right">'
-    + '<h1>PV de ' + (x.movement === 'pickup' ? 'prise en charge' : 'restitution') + ' hélicoptère</h1><p>' + h(x.ref) + '</p>'
+    + '<h1>' + (x.movement === 'pickup' ? 'Prise en charge' : 'Restitution') + '</h1><p>' + h(x.ref) + '</p>'
     + '<table><tr><th>Preneur</th><td>' + h(x.taker) + '</td><th>E-mail du preneur</th><td>' + h(x.taker_email || '—') + '</td></tr><tr><th>Immatriculation</th><td>' + h(x.reg) + '</td><th>N° de série</th><td>' + h(x.msn) + '</td></tr>'
     + '<tr><th>Type</th><td>' + h(x.aircraft_type) + '</td><th>Date</th><td>' + fd(x.event_date) + ' · ' + ft(x.event_time) + '</td></tr><tr><th>N° de commande</th><td colspan="3">' + h(x.order_no || '—') + '</td></tr></table>'
     + '<table><tr><th>Élément</th><th>Présent</th><th>Nombre</th></tr>' + eqRows + '</table>'
@@ -314,6 +326,7 @@ function buildPrint(x, sig, eqRows){
     + '<table><tr><th>Observations (dégât majeur constaté)</th></tr><tr><td style="white-space:pre-wrap">' + h(x.observations || 'Rien à signaler') + '</td></tr></table>'
     + '<div class="sigs"><div>Preneur : ' + h(x.taker) + '<br>' + h(x.taker_signer) + (sig.taker_signature_png ? '<img src="' + sig.taker_signature_png + '" alt="">' : '') + '</div>'
     + '<div>SAF International<br>' + h(x.saf_signer) + (sig.saf_signature_png ? '<img src="' + sig.saf_signature_png + '" alt="">' : '') + '</div></div>'
+    + (sig.photos && sig.photos.length ? '<div class="phs"><h2>Photos</h2>' + sig.photos.map((src, i) => '<figure><figcaption>Photo ' + (i + 1) + ' / ' + sig.photos.length + '</figcaption><img src="' + src + '" alt=""></figure>').join('') + '</div>' : '')
     + '<div class="foot">SAF INTERNATIONAL - Chemin Lambien 12 - 1950 Sion - Switzerland</div>';
 }
 start();
