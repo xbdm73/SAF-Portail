@@ -1,7 +1,15 @@
 # Porte d'entrée unique (30.10.2026) : le SMS est servi sous le portail, à la même adresse,
 # pour que la connexion faite sur le portail soit valable dans tous les blocs.
 # Proxy Netlify (code 200) vers le site du SMS, toujours déployé depuis xbdm73/SAF_International-_SMS.
-/sms    /sms/    301!
+# /sms et /sms/ : Netlify ignore la barre finale, l'ancienne règle « /sms /sms/ 301! » bouclait sur elle-même.
+/sms             https://saf-international-sms.netlify.app/   200!
+
+# Accueil du SMS (08.12.2026) : proxifié vers la RACINE du site du SMS, qui sert index.html en 200.
+# /sms/index.html (ou toute adresse retombant sur index.html) déclenche côté SMS une 301 « pretty URLs »
+# vers « / », que le proxy résout sur le portail : on revenait aux planètes. Ces règles passent avant /sms/*.
+/sms/accueil     https://saf-international-sms.netlify.app/   200!
+/sms/index       https://saf-international-sms.netlify.app/   200!
+/sms/index.html  https://saf-international-sms.netlify.app/   200!
 /sms/*  https://saf-international-sms.netlify.app/:splat  200!
 
 # Retour sous /sms/ (02.11.2026) : le site du SMS réécrit /Page.html en /page (« pretty URLs »)

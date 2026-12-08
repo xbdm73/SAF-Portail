@@ -905,7 +905,7 @@ body.granted:has(#grid.orbitview):not(.docs-open) .tools{margin:0 12px 8px;posit
    par un proxy Netlify (_redirects du dépôt SAF-Portail). Même origine = même session Supabase :
    une seule connexion, sur le portail, ouvre tous les blocs du même projet Supabase. */
 const SAF_SMS_URL = '/sms/';
-const SAF_SMS_HOME = SAF_SMS_URL + 'index.html';
+const SAF_SMS_HOME = SAF_SMS_URL + 'accueil';   /* pas index.html : 301 « pretty URLs » vers « / » = retour au portail (08.12.2026) */
 
 const SAF_SYSTEMS = [
   { id:'docs', color:'#3fa58e', icon:'notes',
@@ -919,6 +919,20 @@ const SAF_SYSTEMS = [
     url:SAF_SMS_HOME,
     reader:{ name:{fr:'Registre des risques SMS', en:'SMS risk register'},
              desc:{fr:'Consultation du registre des risques du Safety Management System.', en:'Read-only access to the Safety Management System risk register.'} } },
+  /* Planètes CMS et OMM réservées au compte autorité (OFAC/FOCA), lecture seule — 08.12.2026.
+     Les autres rôles y accèdent depuis l'accueil du SMS. Adresses sans .html : pas de 301 « pretty URLs ». */
+  { id:'cms', color:'#c7703a', icon:'check',
+    name:{fr:'Compliance Monitoring', en:'Compliance Monitoring'},
+    desc:{fr:'Programme d’audits, grilles de conformité EASA, constatations et actions correctives — consultation.',
+          en:'Audit programme, EASA compliance checklists, findings and corrective actions — read only.'},
+    url:SAF_SMS_URL + 'saf_international_compliance_monitoring_system',
+    roles:['authority'], only:'authority' },
+  { id:'omm', color:'#b9923f', icon:'notes',
+    name:{fr:'Appendices OMM', en:'OMM appendices'},
+    desc:{fr:'Appendices du manuel de gestion de l’exploitant (OMM) — consultation.',
+          en:'Operator Management Manual (OMM) appendices — read only.'},
+    url:SAF_SMS_URL + 'saf_international_appendices_omm',
+    roles:['authority'], only:'authority' },
   { id:'ops', color:'#547db8', icon:'plane',
     name:{fr:'Crew Training', en:'Crew Training'},
     desc:{fr:'Crew Training : suivi des formations, contrôles et validités des équipages. D’autres modules OPS pourront être ajoutés ultérieurement.',
@@ -984,6 +998,7 @@ const ICONS = {
   pin:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
   handover:'<path d="M9 4h6v3H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
   card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2"/><path d="M14 10h4M14 14h3"/>',
+  check:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4"/><path d="M8 15h8"/>',
   route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/>'
 };
 
@@ -1208,11 +1223,13 @@ function applyGate(){
 /* Carte sans « roles » : visible par tous. Avec « roles » : masquée tant que
    le rôle n'est pas lu, puis affichée seulement s'il figure dans la liste. */
 const visible = s => {
+   if(s.only && userRole!==s.only) return false;   // carte réservée à un seul rôle (CMS / OMM : authority)
    if(userRole==='demo') return true;   // compte démo : toutes les cartes
    const session = readSession();
    const paulReadOnly = userRole==='reader' && session && String(session.email).toLowerCase()==='paul.ruiz@saf-helico.com';
    const paulApp = paulReadOnly && (s.id==='ops' || s.id==='ops-main');
-   return (userRole!=='staff' || s.id==='docs') && (userRole!=='authority' || s.id==='sms') && (paulApp || !s.roles || (userRole && s.roles.includes(userRole)));
+   /* authority = OFAC/FOCA : planètes SMS, CMS et OMM, en lecture seule (08.12.2026 ; auparavant SMS seule) */
+   return (userRole!=='staff' || s.id==='docs') && (userRole!=='authority' || ['sms','cms','omm'].includes(s.id)) && (paulApp || !s.roles || (userRole && s.roles.includes(userRole)));
  };
 
 /* ---------- état de chaque système ---------- */
@@ -1267,10 +1284,12 @@ const ORBIT_T = {
   en:{ hint:'Hover a planet to see the system, click to open it.', hint_touch:'Tap a planet to open the system.', open:'Open' }
 };
 /* Noms courts affichés sur téléphone, faute de place autour des orbites */
-const ORBIT_SHORT = { docs:'Documents', sms:'SMS', ops:'Crew Training', elearn:'E-learning', 'ops-main':'OPS', retex:'RETEX', traj:{fr:'Trajectoire',en:'Trajectory'}, fleet:{fr:'Flotte',en:'Fleet'}, pv:'PV' };
+const ORBIT_SHORT = { docs:'Documents', sms:'SMS', cms:'CMS', omm:'OMM', ops:'Crew Training', elearn:'E-learning', 'ops-main':'OPS', retex:'RETEX', traj:{fr:'Trajectoire',en:'Trajectory'}, fleet:{fr:'Flotte',en:'Fleet'}, pv:'PV' };
 const ORBIT_SAT = {
   docs:{fr:['OMM','OM','SOP','Lectures'], en:['OMM','OM','SOP','Reading']},
   sms:{fr:['OMM','SMS','CMS'], en:['OMM','SMS','CMS']},
+  cms:{fr:['Audits','Constatations','CAP'], en:['Audits','Findings','CAP']},
+  omm:{fr:['Appendices','Listes','Formulaires'], en:['Appendices','Lists','Forms']},
   ops:{fr:['Formations','Contrôles','Validités'], en:['Training','Checks','Currency']},
   elearn:{fr:['Modules','QCM','Statistiques'], en:['Modules','MCQ','Statistics']},
   'ops-main':{fr:['Opérations'], en:['Operations']},
